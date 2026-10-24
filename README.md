@@ -1,36 +1,104 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+<div align="center">
 
-## Getting Started
+# 📝 Edukhan Avaliações
 
-First, run the development server:
+**Plataforma web para aplicar provas, acompanhar o progresso dos alunos e gerenciar tudo em um painel administrativo. Desenvolvida para a ONG Edukhan.**
+
+[![Next.js](https://img.shields.io/badge/Next.js-16-black?logo=nextdotjs)](https://nextjs.org)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org)
+[![Clerk](https://img.shields.io/badge/Auth-Clerk-6C47FF?logo=clerk&logoColor=white)](https://clerk.com)
+[![Drizzle](https://img.shields.io/badge/Drizzle-ORM-C5F74F?logo=drizzle&logoColor=black)](https://orm.drizzle.team)
+[![Neon](https://img.shields.io/badge/Neon-Postgres-00E599?logo=postgresql&logoColor=white)](https://neon.tech)
+
+[**🔗 Ver online**](https://prova.edukhan.ong.br/) · [Reportar um bug](../../issues)
+
+<img src="https://i.imgur.com/NHXer9E.png" alt="Tela do Edukhan Avaliações" width="720" />
+
+</div>
+
+---
+
+## ✨ O que é
+
+Sistema em produção usado pela **ONG Edukhan** para aplicar avaliações educacionais. O aluno se cadastra, faz as provas online e acompanha a evolução das notas. A equipe cria provas, questões e avisos, e confere os resultados, tudo pelo painel administrativo.
+
+## 🚀 Funcionalidades
+
+**Para o aluno**
+- Cadastro com dados escolares (série, escola, unidade, cidade e UF)
+- Lista de provas disponíveis, com controle de tentativas
+- Tela de resultado ao final de cada prova
+- Gráfico de evolução das notas na página de progresso
+- Mural de avisos da ONG
+- **Banco de pontos** com loja de prêmios, para estimular a participação
+
+**Modo de prova**
+- Tela cheia, com contagem de avisos quando o aluno sai da prova
+- Bloqueio de copiar, colar, clique direito, atalhos de inspeção e `PrintScreen`
+- Questões de **múltipla escolha** e **verdadeiro ou falso**
+
+**Painel administrativo (React Admin)**
+- CRUD de provas, questões, alternativas, alunos, resultados e avisos
+- Upload de imagens (UploadThing)
+
+## 🛠️ Stack
+
+| Camada          | Tecnologias                                                |
+| --------------- | ---------------------------------------------------------- |
+| Framework       | Next.js 16 (App Router, Server Actions) e React 19         |
+| Linguagem       | TypeScript                                                 |
+| Estilo e UI     | Tailwind CSS 4, shadcn/ui (Radix) e Lucide                 |
+| Autenticação    | Clerk                                                      |
+| Banco de dados  | PostgreSQL no Neon com Drizzle ORM                         |
+| Admin           | React Admin com `ra-data-simple-rest`                      |
+| Formulários     | React Hook Form e Zod                                      |
+| Gráficos        | Recharts                                                   |
+| Upload          | UploadThing                                                |
+
+## 🗃️ Modelo de dados
+
+`students` · `exams` · `exam_attempts` · `questions` · `question_options` · `exam_results` · `exam_answers` · `announcements`
+
+## 🧪 Rodando localmente
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+git clone https://github.com/tobiasteles/edukhan-avaliacoes.git
+cd edukhan-avaliacoes
+npm install
+
+cp .env.example .env.local   # preencha as variáveis abaixo
+
+npm run db:push              # cria as tabelas
+npm run db:seed              # cria uma prova de teste
+npm run dev                  # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+| Variável                                                 | Descrição                      |
+| -------------------------------------------------------- | ------------------------------ |
+| `DATABASE_URL`                                           | Connection string do Neon      |
+| `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` / `CLERK_SECRET_KEY` | Chaves do Clerk                |
+| `UPLOADTHING_TOKEN`                                      | Token do UploadThing           |
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Scripts úteis: `npm run db:studio` (interface do banco) e `npm run db:reset` (limpa os dados).
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## 📁 Estrutura
 
-## Learn More
+```
+├── actions/        # Server Actions: criar tentativa, salvar progresso, enviar prova
+├── app/
+│   ├── (marketing)/  # página inicial
+│   ├── (main)/       # área do aluno: dashboard, prova, progresso, avisos, banco de pontos
+│   ├── admin/        # painel React Admin
+│   └── api/          # rotas REST usadas pelo painel e UploadThing
+├── components/     # UI (shadcn), sidebar e loja de prêmios
+├── db/             # schema Drizzle e queries
+└── scripts/        # seed e reset
+```
 
-To learn more about Next.js, take a look at the following resources:
+## 🤝 Sobre o projeto
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Desenvolvido para a ONG Edukhan e publicado em produção. Os dados de exemplo deste repositório são fictícios.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## 👤 Autor
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+**Tobias Teles** · [Portfólio](https://tobiasteles.vercel.app) · [LinkedIn](https://www.linkedin.com/in/tobias-teles/)
