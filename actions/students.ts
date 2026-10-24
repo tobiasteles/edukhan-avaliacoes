@@ -1,14 +1,13 @@
 "use server";
 
+import { auth } from "@clerk/nextjs/server";
+import { eq } from "drizzle-orm";
 import db from "@/db/drizzle";
 import { examAttempts, students } from "@/db/schema";
-import { eq } from "drizzle-orm";
 
-// 1. Atualizamos o tipo para receber birthDate (string vinda do input type="date")
 type StudentInput = {
-  userId: string;
   name: string;
-  birthDate: string; // Trocado de age: number
+  birthDate: string; // vem do input type="date"
   grade: number;
   schoolName: string;
   unit: string;
@@ -17,16 +16,18 @@ type StudentInput = {
 };
 
 export async function upsertStudent(data: StudentInput) {
+  const { userId } = await auth();
+  if (!userId) throw new Error("Usuário não autenticado");
+
   const existing = await db
     .select()
     .from(students)
-    .where(eq(students.userId, data.userId))
+    .where(eq(students.userId, userId))
     .limit(1);
 
-  // Criamos um objeto com os dados para não repetir código abaixo
   const studentData = {
     name: data.name,
-    birthDate: data.birthDate, // Certifique-se que no seu schema.ts o nome é birthDate
+    birthDate: data.birthDate,
     grade: data.grade,
     schoolName: data.schoolName,
     unit: data.unit,
@@ -38,28 +39,21 @@ export async function upsertStudent(data: StudentInput) {
     await db
       .update(students)
       .set(studentData)
-      .where(eq(students.userId, data.userId));
-
+      .where(eq(students.userId, userId));
     return;
   }
 
-  await db.insert(students).values({
-    userId: data.userId,
-    ...studentData,
-  });
+  await db.insert(students).values({ userId, ...studentData });
 }
 
-export async function createExamAttempt(examId: number, userId: string) {
-  // 2. Para resolver o erro do 'id' não existir no tipo 'never',
-  // passamos o campo que queremos dentro do returning()
+export async function createExamAttempt(examId: number) {
+  const { userId } = await auth();
+  if (!userId) throw new Error("Usuário não autenticado");
+
   const [newAttempt] = await db
     .insert(examAttempts)
-    .values({
-      examId: examId,
-      studentId: userId,
-      startedAt: new Date(),
-    })
-    .returning({ id: examAttempts.id }); // Isso força o TS a reconhecer o ID
+    .values({ examId, studentId: userId, startedAt: new Date() })
+    .returning({ id: examAttempts.id });
 
   return newAttempt.id;
 }

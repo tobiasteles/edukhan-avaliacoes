@@ -1,14 +1,18 @@
 import { createUploadthing, type FileRouter } from "uploadthing/next";
+import { UploadThingError } from "uploadthing/server";
+import { auth } from "@clerk/nextjs/server";
+import { isAdminId } from "@/lib/admin-ids";
 
 const f = createUploadthing();
 
-// Aqui você pode adicionar lógica de autenticação se quiser
-// Por enquanto, vamos permitir o upload direto para facilitar
 export const ourFileRouter = {
-  // Define o endpoint para imagens das questões e opções
   imageUploader: f({ image: { maxFileSize: "4MB", maxFileCount: 1 } })
-    .onUploadComplete(async ({  file }) => {
-      console.log("Upload completo:", file.url);
+    .middleware(async () => {
+      const { userId } = await auth();
+      if (!isAdminId(userId)) throw new UploadThingError("Não autorizado");
+      return { userId };
+    })
+    .onUploadComplete(async ({ file }) => {
       return { url: file.url };
     }),
 } satisfies FileRouter;

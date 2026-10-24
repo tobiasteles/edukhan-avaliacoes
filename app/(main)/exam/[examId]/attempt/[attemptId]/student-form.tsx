@@ -28,7 +28,6 @@ export default function StudentForm({ examId, attemptId }: Props) {
     try {
       // 1. Salva os dados (trocado age por birthDate)
       await upsertStudent({
-        userId,
         name: String(formData.get("name")),
         birthDate: String(formData.get("birthDate")), // Enviando a string da data
         grade: Number(formData.get("grade")),
@@ -43,7 +42,7 @@ export default function StudentForm({ examId, attemptId }: Props) {
       // 2. Garantir que temos um attemptId válido
       if (!finalAttemptId || finalAttemptId === "undefined") {
         // O result aqui deve ser apenas o ID (string ou number)
-        const result = await createExamAttempt(Number(examId), userId);
+        const result = await createExamAttempt(Number(examId));
         finalAttemptId = String(result);
       }
 
