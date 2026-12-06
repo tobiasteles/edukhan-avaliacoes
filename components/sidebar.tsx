@@ -4,8 +4,8 @@ import { cn } from "@/lib/utils";
 import Image from "next/image";
 import Link from "next/link";
 import { SidebarItem } from "./sidebar-item";
-import { ClerkLoaded, ClerkLoading, UserButton } from "@clerk/nextjs";
-import { BarChart3,  LayoutDashboard, Loader, Megaphone, ShoppingBag } from "lucide-react";
+import { logout } from "@/actions/auth";
+import { BarChart3, LayoutDashboard, LogOut, Megaphone, ShoppingBag } from "lucide-react";
 
 type Props = {
   className?: string;
@@ -34,12 +34,15 @@ export const Sidebar = ({ className }: Props) => {
         <SidebarItem label="Lojinha" href="/pointBank" icon={ShoppingBag} />
       </div>
       <div className="p-4">
-        <ClerkLoading>
-            <Loader className="h-5 w-5 text-muted-foreground animate-spin" />
-        </ClerkLoading>
-        <ClerkLoaded>
-            <UserButton afterSignOutUrl="/" />
-        </ClerkLoaded>
+        <form action={logout}>
+          <button
+            type="submit"
+            className="flex items-center gap-x-2 text-sm font-semibold text-muted-foreground hover:text-foreground"
+          >
+            <LogOut className="h-4 w-4" />
+            Sair
+          </button>
+        </form>
       </div>
     </div>
     

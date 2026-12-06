@@ -8,6 +8,6 @@ const App = dynamic(() => import("./app"), {
   loading: () => <p>Carregando painel...</p>
 });
 
-export const AdminClient = () => {
-  return <App />;
+export const AdminClient = ({ role }: { role: "admin" | "teacher" }) => {
+  return <App role={role} />;
 };

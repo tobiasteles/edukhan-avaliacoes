@@ -8,12 +8,15 @@
     "start": "next start",
     "lint": "eslint",
     "db:studio": "npx drizzle-kit studio",
+    "admin:create": "tsx scripts/create-admin.ts",
+    "students:codes": "tsx scripts/issue-student-codes.ts",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "drizzle-kit migrate",
     "db:push": "npx drizzle-kit push",
     "db:seed": "tsx .//scripts/seed.ts",
     "db:reset": "tsx .//scripts/reset.ts"
   },
   "dependencies": {
-    "@clerk/nextjs": "^6.36.5",
     "@hookform/resolvers": "^5.2.2",
     "@neondatabase/serverless": "^1.0.2",
     "@radix-ui/react-accordion": "^1.2.12",

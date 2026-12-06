@@ -1,12 +1,15 @@
 "use client";
 
-import { useEffect, useState, useCallback, useMemo, useRef } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
-import Image from "next/image";
+import { ChevronLeft, ChevronRight, LayoutGrid, TriangleAlert } from "lucide-react";
+import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import ExamSecurity from "./examSecurity";
-import { submitExam } from "@/actions/submit-exam";
-
-type AnswerState = Record<number, number | null>;
+import { ExamHeader } from "./exam-header";
+import { FinishDialog } from "./finish-dialog";
+import { QuestionCard } from "./question-card";
+import { QuestionMap } from "./question-map";
+import { useExamSession } from "./use-exam-session";
 
 interface ExamComponentProps {
   exam: {
@@ -17,240 +20,204 @@ interface ExamComponentProps {
       id: number;
       content: string;
       imageSrc?: string;
-      options: Array<{
-        id: number;
-        content: string;
-        imageSrc?: string;
-      }>;
+      options: Array<{ id: number; content: string; imageSrc?: string }>;
     }>;
   };
-  attempt: {
-    id: number;
-  };
+  attempt: { id: number };
+  saved: { questionId: number; optionId: number | null; marked: boolean }[];
+  expiresAt: string;
+  serverNow: number;
 }
 
-export default function ExamComponent({ exam, attempt }: ExamComponentProps) {
+export default function ExamComponent({ exam, attempt, saved, expiresAt, serverNow }: ExamComponentProps) {
   const router = useRouter();
-  const handleSubmitRef = useRef<(() => Promise<void>) | null>(null);
+  const [index, setIndex] = useState(0);
+  const [finishOpen, setFinishOpen] = useState(false);
+  const [mapOpen, setMapOpen] = useState(false);
 
-  const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
+  const ids = exam.questions.map((q) => q.id);
+  const session = useExamSession({
+    examId: exam.id,
+    attemptId: attempt.id,
+    questionIds: ids,
+    saved,
+    expiresAt,
+    serverNow,
+  });
 
-  const initialAnswers = useMemo(() => {
-    const initial: AnswerState = {};
-    // Usamos o ?. para prevenir erro caso questions seja undefined
-    exam.questions?.forEach((q) => {
-      initial[q.id] = null;
-    });
-    return initial;
-  }, [exam.questions]);
+  const total = exam.questions.length;
+  const current = exam.questions[index];
 
-  const [answers, setAnswers] = useState<AnswerState>(initialAnswers);
-  const [timeLeft, setTimeLeft] = useState(60 * 60);
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [warnings, setWarnings] = useState(0);
-
-  // --- CÁLCULO DAS CONSTANTES ---
-  const currentQuestion = exam.questions[currentQuestionIndex];
-  const totalQuestions = exam.questions.length;
-
-  const answeredQuestions = Object.values(answers).filter(
-    (v) => v !== null,
-  ).length;
-
-  // --- HANDLERS ---
-  const handleSubmit = useCallback(async () => {
-    if (isSubmitting) return;
-    setIsSubmitting(true);
-    try {
-      const payload = Object.entries(answers)
-        .filter(([, optionId]) => optionId !== null)
-        .map(([questionId, optionId]) => ({
-          questionId: Number(questionId),
-          optionId: optionId!,
-        }));
-      await submitExam(attempt.id, payload);
-      router.push(`/exam/${exam.id}/attempt/${attempt.id}/result`);
-    } catch (err) {
-      console.error(err);
-      alert("Erro ao enviar a prova.");
-      setIsSubmitting(false);
-    }
-  }, [answers, attempt.id, exam.id, isSubmitting, router]);
-
-  useEffect(() => {
-    handleSubmitRef.current = handleSubmit;
-  }, [handleSubmit]);
-
-  useEffect(() => {
-    const timer = setInterval(() => {
-      setTimeLeft((prev) => prev - 1);
-    }, 1000);
-    return () => clearInterval(timer);
-  }, []);
-
-  useEffect(() => {
-    if (timeLeft <= 0 && handleSubmitRef.current) {
-      handleSubmitRef.current();
-    }
-  }, [timeLeft]);
-
-  const handleAnswer = (questionId: number, optionId: number) => {
-    setAnswers((prev) => ({
-      ...prev,
-      [questionId]: optionId,
-    }));
-  };
-
-  const handleSecurityViolation = useCallback(() => {
-    setWarnings((prev) => {
-      const next = prev + 1;
-      if (next >= 3) {
-        handleSubmit();
-      } else {
-        alert(`⚠️ Aviso ${next}/3 — não saia da prova.`);
-      }
-      return next;
-    });
-  }, [handleSubmit]);
-
-  const formatTime = (seconds: number) => {
-    const min = Math.floor(seconds / 60);
-    const sec = seconds % 60;
-    return `${min}:${sec.toString().padStart(2, "0")}`;
-  };
-
-  // --- BLOCO DE PROTEÇÃO (DEVE FICAR AQUI, ANTES DO RETURN PRINCIPAL) ---
-  if (totalQuestions === 0) {
+  if (total === 0 || !current) {
     return (
-      <div className="flex flex-col items-center justify-center min-h-screen text-center p-6">
-        <h2 className="text-2xl font-bold mb-2">
-          Ops! Nenhuma questão encontrada.
-        </h2>
-        <p className="text-neutral-500 mb-6">
-          Esta prova ainda não possui perguntas cadastradas ou houve um erro no
-          carregamento.
-        </p>
+      <div className="flex min-h-screen flex-col items-center justify-center gap-4 p-6 text-center">
+        <h2 className="text-2xl font-bold">Esta prova ainda não tem questões.</h2>
         <button
           onClick={() => router.push("/dashboard")}
-          className="bg-black text-white px-6 py-2 rounded-lg font-medium"
+          className="rounded-full bg-blue-700 px-6 py-2 font-bold text-white"
         >
-          Voltar ao Painel
+          Voltar ao painel
         </button>
       </div>
     );
   }
 
-  if (!currentQuestion) return null;
+  const blank = ids.flatMap((id, i) => (session.answers[id]?.optionId == null ? [i + 1] : []));
+  const marked = ids.flatMap((id, i) => (session.answers[id]?.marked ? [i + 1] : []));
+  const go = (i: number) => {
+    setIndex(i);
+    setMapOpen(false);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+  const isLast = index === total - 1;
+  const entry = session.answers[current.id];
 
-  // --- RENDERIZAÇÃO PRINCIPAL ---
   return (
     <>
-      <ExamSecurity onViolation={handleSecurityViolation} warnings={warnings} />
+      <ExamSecurity onEvent={session.reportEvent} />
+      <ExamHeader
+        title={exam.title}
+        answered={session.answeredCount}
+        total={total}
+        remainingMs={session.remainingMs}
+        saveStatus={session.saveStatus}
+        onFinish={() => setFinishOpen(true)}
+      />
 
-      <div className="max-w-4xl mx-auto p-6">
-        <header className="mb-6">
-          <h1 className="text-2xl font-bold">{exam.title}</h1>
-          {exam.description && (
-            <p className="text-muted-foreground">{exam.description}</p>
+      <div className="mx-auto grid max-w-6xl gap-8 px-4 pb-32 pt-6 lg:grid-cols-[minmax(0,1fr)_16rem] lg:pb-12">
+        <div className="space-y-4">
+          {session.leaveCount > 0 && (
+            <p role="status" className="flex items-start gap-2 rounded-xl bg-amber-50 p-3 text-sm text-amber-900">
+              <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
+              Você saiu da tela da prova {session.leaveCount} vez{session.leaveCount > 1 ? "es" : ""}.
+              Tente manter o foco: o professor poderá ver esse registro.
+            </p>
           )}
-        </header>
-
-        <div className="flex justify-between mb-4 font-mono bg-neutral-100 p-3 rounded-lg">
-          <span>⏱ Tempo: {formatTime(timeLeft)}</span>
-          <span>
-            {answeredQuestions}/{totalQuestions} respondidas
-          </span>
-        </div>
-
-        <div className="mb-6 border p-6 rounded-xl shadow-sm">
-          <h2 className="font-bold text-lg mb-4 text-blue-700">
-            Questão {currentQuestionIndex + 1}
-          </h2>
-          <p className="text-xl mb-6 leading-relaxed">
-            {currentQuestion.content}
-          </p>
-          {/* Imagem da questão */}
-          {currentQuestion.imageSrc && (
-            <div className="mb-6 relative w-full h-75">
-              <Image
-                src={currentQuestion.imageSrc}
-                alt="Ilustração da questão"
-                fill
-                className="rounded-xl object-contain"
-              />
-            </div>
+          {session.saveStatus === "error" && (
+            <p role="status" className="rounded-xl bg-amber-50 p-3 text-sm text-amber-900">
+              Não conseguimos salvar sua última resposta. Ela será reenviada quando a conexão voltar
+              ou ao finalizar.
+            </p>
           )}
 
-          <div className="grid gap-3">
-            {currentQuestion.options.map((opt) => {
-              const selected = answers[currentQuestion.id] === opt.id;
+          <QuestionCard
+            number={index + 1}
+            total={total}
+            question={current}
+            selectedOptionId={entry?.optionId ?? null}
+            marked={!!entry?.marked}
+            disabled={session.isSubmitting}
+            onSelect={(optionId) => session.select(current.id, optionId)}
+            onToggleMark={() => session.toggleMark(current.id)}
+          />
 
-              return (
-                <div
-                  key={opt.id}
-                  onClick={() => handleAnswer(currentQuestion.id, opt.id)}
-                  className={`border-2 p-4 rounded-xl cursor-pointer transition-all ${
-                    selected
-                      ? "border-blue-600 bg-blue-50 ring-2 ring-blue-600/20"
-                      : "border-neutral-200 hover:border-neutral-300 hover:bg-neutral-50"
-                  }`}
-                >
-                  <div className="flex items-center gap-3">
-                    <div
-                      className={`h-5 w-5 rounded-full border-2 flex items-center justify-center ${selected ? "border-blue-600" : "border-neutral-300"}`}
-                    >
-                      {selected && (
-                        <div className="h-2.5 w-2.5 bg-blue-600 rounded-full" />
-                      )}
-                    </div>
-                    <p className="font-medium text-neutral-800">
-                      {opt.content}
-                    </p>
-                  </div>
-
-                  {opt.imageSrc && (
-                    <div className="mt-4 relative w-full h-48">
-                      <Image
-                        src={opt.imageSrc}
-                        alt="Opção"
-                        fill
-                        className="rounded-lg object-contain"
-                      />
-                    </div>
-                  )}
-                </div>
-              );
-            })}
+          <div className="hidden items-center justify-between lg:flex">
+            <button
+              type="button"
+              disabled={index === 0}
+              onClick={() => go(index - 1)}
+              className="flex items-center gap-1 rounded-full border-2 border-stone-300 px-5 py-2 font-bold hover:border-blue-700 disabled:opacity-40"
+            >
+              <ChevronLeft className="h-5 w-5" aria-hidden /> Anterior
+            </button>
+            {isLast ? (
+              <button
+                type="button"
+                onClick={() => setFinishOpen(true)}
+                className="rounded-full bg-blue-700 px-6 py-2 font-bold text-white hover:bg-blue-800"
+              >
+                Revisar e finalizar
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() => go(index + 1)}
+                className="flex items-center gap-1 rounded-full bg-blue-700 px-5 py-2 font-bold text-white hover:bg-blue-800"
+              >
+                Próxima <ChevronRight className="h-5 w-5" aria-hidden />
+              </button>
+            )}
           </div>
         </div>
 
-        <div className="flex justify-between items-center mt-8">
-          <button
-            className="px-6 py-2 rounded-lg border-2 font-semibold disabled:opacity-30"
-            disabled={currentQuestionIndex === 0}
-            onClick={() => setCurrentQuestionIndex((i) => i - 1)}
-          >
-            ← Anterior
-          </button>
+        <aside className="hidden lg:block">
+          <div className="sticky top-32 rounded-2xl border border-stone-200 bg-white p-4">
+            <h2 className="mb-3 text-sm font-bold text-stone-700">Suas questões</h2>
+            <QuestionMap ids={ids} answers={session.answers} current={index} onGo={go} />
+          </div>
+        </aside>
+      </div>
 
-          {currentQuestionIndex === totalQuestions - 1 ? (
+      {/* Navegação inferior no celular */}
+      <div className="fixed inset-x-0 bottom-0 z-20 border-t border-stone-200 bg-white p-3 lg:hidden">
+        <div className="mx-auto flex max-w-xl items-center gap-2">
+          <button
+            type="button"
+            aria-label="Questão anterior"
+            disabled={index === 0}
+            onClick={() => go(index - 1)}
+            className="rounded-full border-2 border-stone-300 p-3 disabled:opacity-40"
+          >
+            <ChevronLeft className="h-5 w-5" />
+          </button>
+          <button
+            type="button"
+            onClick={() => setMapOpen(true)}
+            className="flex flex-1 items-center justify-center gap-2 rounded-full border-2 border-stone-300 py-2.5 font-bold"
+          >
+            <LayoutGrid className="h-4 w-4" aria-hidden />
+            Questões ({session.answeredCount}/{total})
+          </button>
+          {isLast ? (
             <button
-              onClick={handleSubmit}
-              disabled={isSubmitting}
-              className="bg-green-600 text-white px-8 py-2 rounded-lg font-bold hover:bg-green-700 disabled:opacity-50"
+              type="button"
+              onClick={() => setFinishOpen(true)}
+              className="rounded-full bg-blue-700 px-5 py-2.5 font-bold text-white"
             >
-              {isSubmitting ? "Enviando..." : "Finalizar Prova"}
+              Finalizar
             </button>
           ) : (
             <button
-              className="px-6 py-2 bg-neutral-800 text-white rounded-lg font-semibold"
-              onClick={() => setCurrentQuestionIndex((i) => i + 1)}
+              type="button"
+              aria-label="Próxima questão"
+              onClick={() => go(index + 1)}
+              className="rounded-full bg-blue-700 p-3 text-white"
             >
-              Próxima →
+              <ChevronRight className="h-5 w-5" />
             </button>
           )}
         </div>
       </div>
+
+      <Sheet open={mapOpen} onOpenChange={setMapOpen}>
+        <SheetContent side="bottom" className="max-h-[75vh] overflow-y-auto p-5">
+          <SheetHeader>
+            <SheetTitle>Suas questões</SheetTitle>
+          </SheetHeader>
+          <div className="mt-4">
+            <QuestionMap ids={ids} answers={session.answers} current={index} onGo={go} />
+            <button
+              type="button"
+              onClick={() => {
+                setMapOpen(false);
+                setFinishOpen(true);
+              }}
+              className="mt-6 w-full rounded-full border-2 border-blue-700 py-2.5 font-bold text-blue-700"
+            >
+              Finalizar prova
+            </button>
+          </div>
+        </SheetContent>
+      </Sheet>
+
+      <FinishDialog
+        open={finishOpen}
+        onOpenChange={setFinishOpen}
+        blank={blank}
+        marked={marked}
+        submitting={session.isSubmitting}
+        onConfirm={() => void session.submit()}
+      />
     </>
   );
 }

@@ -1,12 +1,14 @@
 import db from "@/db/drizzle";
 import { announcements } from "@/db/schema";
 import { desc } from "drizzle-orm";
+import { requireUserPage } from "@/lib/session";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Megaphone, Calendar } from "lucide-react";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 
 export default async function AnnouncementsPage() {
+  await requireUserPage();
   // Busca os anúncios do mais novo para o mais antigo
   const data = await db.query.announcements.findMany({
     orderBy: [desc(announcements.createdAt)],

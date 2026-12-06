@@ -1,44 +1,38 @@
-import db from "@/db/drizzle";
-import { announcements } from "@/db/schema";
 import { eq } from "drizzle-orm";
 import { NextResponse } from "next/server";
+import db from "@/db/drizzle";
+import { announcements } from "@/db/schema";
+import { handle, HttpError, parseId, readJson } from "@/lib/http";
+import { requireAdmin } from "@/lib/session";
+import { announcementInput } from "@/lib/validators";
 
-type Props = {
-  params: Promise<{ announcementId: string }>;
-};
+type P = { announcementId: string };
 
-export const GET = async (req: Request, { params }: Props) => {
-  const { announcementId } = await params;
-  
-  const data = await db.query.announcements.findFirst({
-    where: eq(announcements.id, Number(announcementId)),
-  });
-
-  if (!data) return NextResponse.json({ error: "Anúncio não encontrado" }, { status: 404 });
+export const GET = handle<P>(async (_req, { params }) => {
+  await requireAdmin();
+  const id = parseId((await params).announcementId);
+  const data = await db.query.announcements.findFirst({ where: eq(announcements.id, id) });
+  if (!data) throw new HttpError(404, "Anúncio não encontrado");
   return NextResponse.json(data);
-};
+});
 
-export const PUT = async (req: Request, { params }: Props) => {
-  const { announcementId } = await params;
-  const body = await req.json();
-
-  const [updated] = await db.update(announcements)
-    .set({
-      title: body.title,
-      content: body.content,
-    })
-    .where(eq(announcements.id, Number(announcementId)))
+export const PUT = handle<P>(async (req, { params }) => {
+  await requireAdmin();
+  const id = parseId((await params).announcementId);
+  const body = announcementInput.parse(await readJson(req));
+  const [updated] = await db
+    .update(announcements)
+    .set(body)
+    .where(eq(announcements.id, id))
     .returning();
-
+  if (!updated) throw new HttpError(404, "Anúncio não encontrado");
   return NextResponse.json(updated);
-};
+});
 
-export const DELETE = async (req: Request, { params }: Props) => {
-  const { announcementId } = await params;
-
-  const [deleted] = await db.delete(announcements)
-    .where(eq(announcements.id, Number(announcementId)))
-    .returning();
-
+export const DELETE = handle<P>(async (_req, { params }) => {
+  await requireAdmin();
+  const id = parseId((await params).announcementId);
+  const [deleted] = await db.delete(announcements).where(eq(announcements.id, id)).returning();
+  if (!deleted) throw new HttpError(404, "Anúncio não encontrado");
   return NextResponse.json(deleted);
-};
+});

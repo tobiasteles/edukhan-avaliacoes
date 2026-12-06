@@ -1,39 +1,32 @@
+import { desc } from "drizzle-orm";
 import { NextResponse } from "next/server";
 import db from "@/db/drizzle";
-import { exams } from "@/db/schema";
-import { desc } from "drizzle-orm";
+import { examClasses, exams } from "@/db/schema";
+import { withClassIds } from "@/lib/exam-classes";
+import { handle, listResponse, readJson } from "@/lib/http";
+import { assertClasses, examOwner } from "@/lib/scope";
+import { requireStaff } from "@/lib/session";
+import { examInput } from "@/lib/validators";
 
-export const GET = async () => {
-    const data = await db.query.exams.findMany({
-        orderBy: [desc(exams.id)],
-    });
+export const GET = handle(async () => {
+  const user = await requireStaff();
+  const data = await db.query.exams.findMany({
+    where: examOwner(user),
+    orderBy: [desc(exams.id)],
+  });
+  return listResponse("exams", await withClassIds(data));
+});
 
-    const formattedData = data.map(item => ({ ...item, id: item.id }));
-    const total = formattedData.length;
-
-    return new NextResponse(JSON.stringify(formattedData), {
-        status: 200,
-        headers: {
-            "Content-Type": "application/json",
-            "Content-Range": `exams 0-${total}/${total}`,
-            "Access-Control-Expose-Headers": "Content-Range",
-        },
-    });
-};
-
-export const POST = async (req: Request) => {
-    try {
-        const body = await req.json();
-
-        // Extraímos apenas o que o banco aceita para evitar erros de campos extras
-        const [newExam] = await db.insert(exams).values({
-            title: body.title,
-            description: body.description,
-            isActive: body.isActive !== undefined ? Boolean(body.isActive) : true,
-        }).returning();
-
-        return NextResponse.json({ ...newExam, id: newExam.id }, { status: 201 });
-    } catch {
-        return NextResponse.json({ error: "Erro ao criar exame" }, { status: 400 });
-    }
-};
+export const POST = handle(async (req) => {
+  const user = await requireStaff();
+  const { classIds, ...body } = examInput.parse(await readJson(req));
+  const ids = await assertClasses(user, classIds ?? []);
+  const [created] = await db
+    .insert(exams)
+    .values({ ...body, ownerId: user.id })
+    .returning();
+  if (ids.length) {
+    await db.insert(examClasses).values(ids.map((classId) => ({ examId: created.id, classId })));
+  }
+  return NextResponse.json({ ...created, classIds: ids }, { status: 201 });
+});

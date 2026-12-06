@@ -1,48 +1,29 @@
-import { clerkMiddleware, createRouteMatcher } from "@clerk/nextjs/server";
-import { NextResponse } from "next/server";
-import { isAdminId } from "@/lib/admin-ids";
+import { NextResponse, type NextRequest } from "next/server";
 
-const isProtectedRoute = createRouteMatcher([
-  "/marketing(.*)",
-  "/api/webhooks/stripe(.*)",
-  "/forum(.*)",
-  "/admin(.*)",
-]);
+// Filtro rápido (Edge): só verifica a PRESENÇA do cookie. A validação real da
+// sessão acontece nas páginas, Server Actions e handlers (lib/session.ts).
+const COOKIE = "edukhan_session";
 
-// APIs usadas só pelo painel admin
-const isAdminApi = createRouteMatcher([
-  "/api/students(.*)",
-  "/api/exams(.*)",
-  "/api/questions(.*)",
-  "/api/question_options(.*)",
-  "/api/exam_results(.*)",
-  "/api/announcements(.*)",
-]);
+export function middleware(req: NextRequest) {
+  if (req.cookies.has(COOKIE)) return NextResponse.next();
 
-export default clerkMiddleware(async (auth, req) => {
-  if (isProtectedRoute(req)) await auth.protect();
-
-  const { userId } = await auth();
-
-  if (isAdminApi(req)) {
-    if (!userId) {
-      return NextResponse.json({ error: "Não autenticado" }, { status: 401 });
-    }
-    if (!isAdminId(userId)) {
-      return NextResponse.json({ error: "Acesso negado" }, { status: 403 });
-    }
+  const { pathname } = req.nextUrl;
+  if (pathname.startsWith("/api/")) {
+    return NextResponse.json({ error: "Não autenticado" }, { status: 401 });
   }
-
-  if (req.nextUrl.pathname.startsWith("/admin") && !isAdminId(userId)) {
-    return NextResponse.redirect(new URL("/", req.url));
-  }
-});
+  const target = pathname.startsWith("/admin") ? "/entrar/professor" : "/entrar";
+  return NextResponse.redirect(new URL(target, req.url));
+}
 
 export const config = {
   matcher: [
-    // Skip Next.js internals and all static files, unless found in search params
-    "/((?!_next|[^?]*\\.(?:html?|css|js(?!on)|jpe?g|webp|png|gif|svg|ttf|woff2?|ico|csv|docx?|xlsx?|zip|webmanifest)).*)",
-    // Always run for API routes
-    "/(api|trpc)(.*)",
+    "/dashboard/:path*",
+    "/exam/:path*",
+    "/progress/:path*",
+    "/announcements/:path*",
+    "/pointBank/:path*",
+    "/admin/:path*",
+    // UploadThing faz a própria autenticação (getSessionUser no middleware dele)
+    "/api/((?!uploadthing|auth).*)",
   ],
 };

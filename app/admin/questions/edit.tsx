@@ -27,7 +27,7 @@ export const QuestionEdit = () => (
                 source="type"
                 choices={[
                     { id: "multiple_choice", name: "Múltipla Escolha" },
-                    { id: "assist", name: "Assistida" }
+                    { id: "true_false", name: "Verdadeiro ou Falso" }
                 ]}
             />
             <ReferenceInput source="examId" reference="exams" label="Exame">

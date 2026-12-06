@@ -26,7 +26,7 @@ export const QuestionCreate = () => (
                 source="type"
                 choices={[
                     { id: "multiple_choice", name: "Múltipla Escolha" },
-                    { id: "assist", name: "Assistida" }
+                    { id: "true_false", name: "Verdadeiro ou Falso" }
                 ]}
                 validate={[required()]}
             />

@@ -6,7 +6,6 @@
 
 [![Next.js](https://img.shields.io/badge/Next.js-16-black?logo=nextdotjs)](https://nextjs.org)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org)
-[![Clerk](https://img.shields.io/badge/Auth-Clerk-6C47FF?logo=clerk&logoColor=white)](https://clerk.com)
 [![Drizzle](https://img.shields.io/badge/Drizzle-ORM-C5F74F?logo=drizzle&logoColor=black)](https://orm.drizzle.team)
 [![Neon](https://img.shields.io/badge/Neon-Postgres-00E599?logo=postgresql&logoColor=white)](https://neon.tech)
 
@@ -48,7 +47,7 @@ Sistema em produção usado pela **ONG Edukhan** para aplicar avaliações educa
 | Framework       | Next.js 16 (App Router, Server Actions) e React 19         |
 | Linguagem       | TypeScript                                                 |
 | Estilo e UI     | Tailwind CSS 4, shadcn/ui (Radix) e Lucide                 |
-| Autenticação    | Clerk                                                      |
+| Autenticação    | Sessão própria (cookie HttpOnly) — professor: e-mail/senha; aluno: código |
 | Banco de dados  | PostgreSQL no Neon com Drizzle ORM                         |
 | Admin           | React Admin com `ra-data-simple-rest`                      |
 | Formulários     | React Hook Form e Zod                                      |
@@ -76,10 +75,12 @@ npm run dev                  # http://localhost:3000
 | Variável                                                 | Descrição                      |
 | -------------------------------------------------------- | ------------------------------ |
 | `DATABASE_URL`                                           | Connection string do Neon      |
-| `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` / `CLERK_SECRET_KEY` | Chaves do Clerk                |
+| `AUTH_SECRET`                                            | Segredo (32+ chars) p/ HMAC dos códigos dos alunos |
 | `UPLOADTHING_TOKEN`                                      | Token do UploadThing           |
 
-Scripts úteis: `npm run db:studio` (interface do banco) e `npm run db:reset` (limpa os dados).
+Primeiro acesso: `ADMIN_PASSWORD='...' npm run admin:create -- email@dominio.com "Nome"`. O admin cria as contas dos professores no painel; professores cadastram alunos e entregam os códigos de acesso.
+
+Scripts úteis: `npm run db:generate` / `db:migrate` (migrações), `npm run students:codes` (emite códigos para alunos legados), `npm run db:studio` (interface do banco) e `npm run db:reset` (limpa os dados).
 
 ## 📁 Estrutura
 

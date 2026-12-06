@@ -1,6 +1,6 @@
 "use client";
 
-import { Admin, Resource } from "react-admin";
+import { Admin, Resource, type AuthProvider } from "react-admin";
 import simpleRestProvider from 'ra-data-simple-rest';
 import { StudentList } from "./student/list";
 import { StudentCreate } from "./student/create";
@@ -20,12 +20,42 @@ import { ExamResultEdit } from "./results/edit";
 import { AnnouncementList } from "./announcements/list";
 import { AnnouncementCreate } from "./announcements/create";
 import { AnnouncementEdit } from "./announcements/edit";
+import { ClassList } from "./classes/list";
+import { ClassCreate } from "./classes/create";
+import { ClassEdit } from "./classes/edit";
+import { UserList } from "./users/list";
+import { UserCreate } from "./users/create";
+import { UserEdit } from "./users/edit";
 
 const dataProvider = simpleRestProvider("/api");
 
-const App = () => {
+const authProvider: AuthProvider = {
+    login: async () => {},
+    checkAuth: async () => {},
+    getPermissions: async () => undefined,
+    checkError: async (error) => {
+        if (error?.status === 401) {
+            window.location.href = "/entrar/professor";
+            throw error;
+        }
+    },
+    logout: async () => {
+        await fetch("/api/auth/logout", { method: "POST" });
+        window.location.href = "/entrar/professor";
+    },
+};
+
+const App = ({ role }: { role: "admin" | "teacher" }) => {
     return (
-        <Admin dataProvider={dataProvider}>
+        <Admin dataProvider={dataProvider} authProvider={authProvider}>
+           <Resource
+           name="classes"
+           options={{ label: "Turmas" }}
+           list={ClassList}
+           create={ClassCreate}
+           edit={ClassEdit}
+           recordRepresentation="name"
+           />
            <Resource
            name="students"
            list={StudentList}
@@ -57,10 +87,11 @@ const App = () => {
            <Resource
            name="exam_results"
            list={ExamResultList}
-           create={ExamResultCreate}
-           edit={ExamResultEdit}
+           create={role === "admin" ? ExamResultCreate : undefined}
+           edit={role === "admin" ? ExamResultEdit : undefined}
            recordRepresentation="name"
            />
+           {role === "admin" && (
            <Resource
            name="announcements"
            list={AnnouncementList}
@@ -68,6 +99,17 @@ const App = () => {
            edit={AnnouncementEdit}
            recordRepresentation="name"
            />
+           )}
+           {role === "admin" && (
+           <Resource
+           name="users"
+           options={{ label: "Professores e admins" }}
+           list={UserList}
+           create={UserCreate}
+           edit={UserEdit}
+           recordRepresentation="name"
+           />
+           )}
         </Admin>
         
     )

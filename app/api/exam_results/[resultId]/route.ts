@@ -1,44 +1,34 @@
-import db from "@/db/drizzle";
-import { examResults } from "@/db/schema";
 import { eq } from "drizzle-orm";
 import { NextResponse } from "next/server";
+import db from "@/db/drizzle";
+import { examResults } from "@/db/schema";
+import { handle, HttpError, parseId, readJson } from "@/lib/http";
+import { assertResult } from "@/lib/scope";
+import { requireAdmin, requireStaff } from "@/lib/session";
+import { resultInput } from "@/lib/validators";
 
-type Props = {
-  params: Promise<{ resultId: string }>;
-};
+type P = { resultId: string };
 
-export const GET = async (req: Request, { params }: Props) => {
-  const { resultId } = await params;
-  const data = await db.query.examResults.findFirst({
-    where: eq(examResults.id, Number(resultId)),
-    with: { examAttempt: { with: { students: true } } }
-  });
+export const GET = handle<P>(async (_req, { params }) => {
+  const user = await requireStaff();
+  const id = parseId((await params).resultId);
+  return NextResponse.json(await assertResult(user, id));
+});
 
-  if (!data) return NextResponse.json({ error: "Não encontrado" }, { status: 404 });
-  return NextResponse.json({ ...data, id: data.id });
-};
+export const PUT = handle<P>(async (req, { params }) => {
+  await requireAdmin();
+  const id = parseId((await params).resultId);
+  // Só nota e data podem ser ajustadas; a tentativa vinculada é imutável.
+  const body = resultInput.pick({ score: true, completedAt: true }).partial().parse(await readJson(req));
+  const [updated] = await db.update(examResults).set(body).where(eq(examResults.id, id)).returning();
+  if (!updated) throw new HttpError(404, "Não encontrado");
+  return NextResponse.json(updated);
+});
 
-export const PUT = async (req: Request, { params }: Props) => {
-  const { resultId } = await params;
-  const body = await req.json();
-  const { ...updateData } = body; // Removemos o objeto 'examAttempt' aninhado
-
-  const [updated] = await db.update(examResults)
-    .set({
-      ...updateData,
-      score: updateData.score ? Number(updateData.score) : undefined,
-    })
-    .where(eq(examResults.id, Number(resultId)))
-    .returning();
-
-  return NextResponse.json({ ...updated, id: updated.id });
-};
-
-export const DELETE = async (req: Request, { params }: Props) => {
-  const { resultId } = await params;
-  const [deleted] = await db.delete(examResults)
-    .where(eq(examResults.id, Number(resultId)))
-    .returning();
-
-  return NextResponse.json({ ...deleted, id: deleted.id });
-};
+export const DELETE = handle<P>(async (_req, { params }) => {
+  await requireAdmin();
+  const id = parseId((await params).resultId);
+  const [deleted] = await db.delete(examResults).where(eq(examResults.id, id)).returning();
+  if (!deleted) throw new HttpError(404, "Não encontrado");
+  return NextResponse.json(deleted);
+});
