@@ -10,6 +10,8 @@ const imageUrl = z
   .refine((v) => !v || /^https:\/\//.test(v) || v.startsWith("/"), "URL inválida");
 
 export const examInput = z.object({
+  series: z.string().trim().toLowerCase().max(60).regex(/^[a-z0-9-]*$/, "Use letras minúsculas, números e hífen").nullish(),
+  round: int.min(1).max(20).optional(),
   classIds: z.array(int.positive()).max(200).optional(),
   title: z.string().trim().min(1).max(200),
   description: optionalText(2000),
@@ -22,6 +24,7 @@ export const examInput = z.object({
 export const questionInput = z.object({
   examId: int.positive(),
   type: z.enum(["multiple_choice", "true_false"]),
+  subject: z.enum(["matematica", "portugues", "outra"]).nullish(),
   content: z.string().trim().min(1).max(5000),
   imageSrc: imageUrl,
   order: int.min(0).max(10000),
@@ -44,6 +47,10 @@ export const studentInput = z.object({
 export const classInput = z.object({
   name: z.string().trim().min(1).max(120),
   ownerId: z.string().trim().min(1).max(64).optional(), // só admin pode definir
+  // Campos de transparência: só o admin pode definir (professor é ignorado)
+  unit: z.string().trim().max(120).nullish(),
+  cohort: z.enum(["edukhan", "control"]).optional(),
+  publicReport: z.boolean().optional(),
 });
 
 export const bulkStudentsInput = z.object({

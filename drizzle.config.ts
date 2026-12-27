@@ -1,4 +1,6 @@
-import 'dotenv/config'; // remove this line if you use Node.js v20.6.0 or later
+import { config } from 'dotenv';
+config({ path: '.env.local' });
+config();
 import type { Config } from "drizzle-kit";
 
 export default {

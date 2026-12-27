@@ -72,6 +72,9 @@ export const exams = pgTable("exams", {
   showAnswers: boolean("show_answers").notNull().default(false),
   // Professor dono da prova (nulo = criada pelo admin/legada: só admin vê).
   ownerId: text("owner_id").references(() => users.id, { onDelete: "set null" }),
+  // Provas da mesma série (ex.: "diagnostico-2026") com round 1, 2... permitem medir evolução.
+  series: text("series"),
+  round: integer("round").notNull().default(1),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
@@ -137,6 +140,8 @@ export const questions = pgTable(
     content: text("content").notNull(),
     imageSrc: text("image_src"),
     order: integer("order").notNull(),
+    // "matematica" | "portugues" | "outra" (usado nas estatísticas por disciplina)
+    subject: text("subject"),
   },
   (t) => [index("questions_exam_idx").on(t.examId)]
 );
@@ -276,6 +281,10 @@ export const classes = pgTable("classes", {
   ownerId: text("owner_id")
     .notNull()
     .references(() => users.id, { onDelete: "restrict" }),
+  // Transparência pública (definidos só pelo admin): unidade, grupo e autorização de divulgação.
+  unit: text("unit"),
+  cohort: text("cohort").notNull().default("edukhan"), // "edukhan" | "control"
+  publicReport: boolean("public_report").notNull().default(false),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 

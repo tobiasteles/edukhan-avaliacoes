@@ -20,7 +20,18 @@ export const PUT = handle<P>(async (req, { params }) => {
   await assertClass(user, id);
   const body = classInput.parse(await readJson(req));
 
-  const set: { name: string; ownerId?: string } = { name: body.name };
+  const set: {
+    name: string;
+    ownerId?: string;
+    unit?: string | null;
+    cohort?: string;
+    publicReport?: boolean;
+  } = { name: body.name };
+  if (user.role === "admin") {
+    if (body.unit !== undefined) set.unit = body.unit || null;
+    if (body.cohort !== undefined) set.cohort = body.cohort;
+    if (body.publicReport !== undefined) set.publicReport = body.publicReport;
+  }
   if (user.role === "admin" && body.ownerId) {
     const owner = await db.query.users.findFirst({ where: eq(users.id, body.ownerId) });
     if (!owner) throw new HttpError(400, "Professor responsável não encontrado");

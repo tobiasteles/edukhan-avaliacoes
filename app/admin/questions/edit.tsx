@@ -30,6 +30,16 @@ export const QuestionEdit = () => (
                     { id: "true_false", name: "Verdadeiro ou Falso" }
                 ]}
             />
+            <SelectInput
+                label="Disciplina"
+                source="subject"
+                emptyText="(não informada)"
+                choices={[
+                    { id: "matematica", name: "Matemática" },
+                    { id: "portugues", name: "Língua Portuguesa" },
+                    { id: "outra", name: "Outra" }
+                ]}
+            />
             <ReferenceInput source="examId" reference="exams" label="Exame">
                 <SelectInput optionText="title" />
             </ReferenceInput>

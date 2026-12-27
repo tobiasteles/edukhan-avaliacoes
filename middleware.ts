@@ -24,6 +24,6 @@ export const config = {
     "/pointBank/:path*",
     "/admin/:path*",
     // UploadThing faz a própria autenticação (getSessionUser no middleware dele)
-    "/api/((?!uploadthing|auth).*)",
+    "/api/((?!uploadthing|auth|public).*)",
   ],
 };

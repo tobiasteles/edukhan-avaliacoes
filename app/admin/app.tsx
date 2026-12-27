@@ -1,5 +1,6 @@
 "use client";
 
+import { useMemo } from "react";
 import { Admin, Resource, type AuthProvider } from "react-admin";
 import simpleRestProvider from 'ra-data-simple-rest';
 import { StudentList } from "./student/list";
@@ -29,10 +30,10 @@ import { UserEdit } from "./users/edit";
 
 const dataProvider = simpleRestProvider("/api");
 
-const authProvider: AuthProvider = {
+const makeAuthProvider = (role: string): AuthProvider => ({
     login: async () => {},
     checkAuth: async () => {},
-    getPermissions: async () => undefined,
+    getPermissions: async () => role,
     checkError: async (error) => {
         if (error?.status === 401) {
             window.location.href = "/entrar/professor";
@@ -43,9 +44,10 @@ const authProvider: AuthProvider = {
         await fetch("/api/auth/logout", { method: "POST" });
         window.location.href = "/entrar/professor";
     },
-};
+});
 
 const App = ({ role }: { role: "admin" | "teacher" }) => {
+    const authProvider = useMemo(() => makeAuthProvider(role), [role]);
     return (
         <Admin dataProvider={dataProvider} authProvider={authProvider}>
            <Resource

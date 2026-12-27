@@ -30,7 +30,7 @@ export function FinishDialog({ open, onOpenChange, blank, marked, submitting, on
             <div className="space-y-2 text-base text-stone-700">
               {blank.length > 0 ? (
                 <p>
-                  Você deixou {blank.length} questão{blank.length > 1 ? "ões" : ""} em branco
+                  Você deixou {blank.length} {blank.length > 1 ? "questões" : "questão"} em branco
                   {" "}({list(blank)}).
                 </p>
               ) : (

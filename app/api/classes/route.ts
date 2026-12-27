@@ -27,6 +27,13 @@ export const POST = handle(async (req) => {
     if (!owner) throw new HttpError(400, "Professor responsável não encontrado");
     ownerId = owner.id;
   }
-  const [created] = await db.insert(classes).values({ name: body.name, ownerId }).returning();
+  const adminOnly =
+    user.role === "admin"
+      ? { unit: body.unit || null, cohort: body.cohort, publicReport: body.publicReport }
+      : {};
+  const [created] = await db
+    .insert(classes)
+    .values({ name: body.name, ownerId, ...adminOnly })
+    .returning();
   return NextResponse.json(created, { status: 201 });
 });

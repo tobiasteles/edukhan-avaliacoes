@@ -31,6 +31,7 @@ export const GET = handle(async () => {
     examAttemptId: item.examAttemptId,
     score: item.score,
     createdAt: item.createdAt,
+    startedAt: item.examAttempt?.startedAt,
     completedAt: item.completedAt,
     studentName: item.examAttempt?.students?.name || "Não encontrado",
     examTitle: item.examAttempt?.exam?.title || "Prova não encontrada",
