@@ -1,6 +1,8 @@
 import { LojinhaPremios } from "@/components/lojinhaPremios";
+import { requireUserPage } from "@/lib/session";
 
-export default function PainelDoAluno() {
+export default async function PainelDoAluno() {
+  await requireUserPage();
   return (
     <div>
       <h1>Bem-vindo, Aluno!</h1>

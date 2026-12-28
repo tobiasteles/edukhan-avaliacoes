@@ -1,9 +1,6 @@
 import { redirect } from "next/navigation";
 import { getExamWithQuestions } from "@/actions/get-exam-data";
-import { auth } from "@clerk/nextjs/server";
-import  db from "@/db/drizzle";
-import { eq } from "drizzle-orm";
-import { students } from "@/db/schema";
+import { requireUserPage } from "@/lib/session";
 import ExamComponent from "./components/examComponent";
 
 type Props = {
@@ -15,58 +12,30 @@ type Props = {
 
 export default async function TakeExamPage({ params }: Props) {
   const { examId, attemptId } = await params;
-  const { userId } = await auth();
-
-  if (!userId) {
-    redirect("/sign-in");
-  }
+  await requireUserPage();
 
   const examIdNumber = Number(examId);
   const attemptIdNumber = Number(attemptId);
-
-  if (isNaN(examIdNumber) || isNaN(attemptIdNumber)) {
+  if (!Number.isInteger(examIdNumber) || !Number.isInteger(attemptIdNumber)) {
     redirect("/dashboard");
   }
 
-  let exam, attempt;
+  const data = await getExamWithQuestions(attemptIdNumber);
 
-  try {
-    // Verificar se o estudante já preencheu os dados
-    const student = await db.query.students.findFirst({
-      where: eq(students.userId, userId),
-    });
-
-    if (!student) {
-      // Redirecionar de volta para preencher os dados
-      redirect(`/exam/${examId}/attempt/${attemptId}`);
-    }
-
-    const result = await getExamWithQuestions(examIdNumber, attemptIdNumber);
-    exam = result.exam;
-    attempt = result.attempt;
-  } catch (error) {
-    console.error("Erro ao carregar exame:", error);
-    redirect("/dashboard");
+  if (data.status === "notfound") redirect("/dashboard");
+  if (data.status === "done") {
+    redirect(`/exam/${examIdNumber}/attempt/${attemptIdNumber}/result`);
   }
+  // A URL precisa corresponder à prova da tentativa (impede trocar o examId).
+  if (data.attempt.examId !== examIdNumber) redirect("/dashboard");
 
   return (
-    <ExamComponent 
-      exam={{
-        id: exam.id,
-        title: exam.title,
-        description: exam.description ?? undefined,
-        questions: exam.questions.map(q => ({
-          id: q.id,
-          content: q.content,
-          imageSrc: q.imageSrc ?? undefined,
-          options: q.options.map(o => ({
-            id: o.id,
-            content: o.content,
-            imageSrc: o.imageSrc ?? undefined,
-          })),
-        })),
-      }}
-      attempt={attempt}
+    <ExamComponent
+      exam={data.exam}
+      attempt={data.attempt}
+      saved={data.saved}
+      expiresAt={data.expiresAt}
+      serverNow={data.serverNow}
     />
   );
 }

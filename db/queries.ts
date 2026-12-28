@@ -1,15 +1,16 @@
-import { auth } from "@clerk/nextjs/server";
+import { getSessionUser } from "@/lib/session";
 import { cache } from "react";
 import db from "./drizzle";
-import { eq } from "drizzle-orm";
+import { and, eq, inArray } from "drizzle-orm";
 import {
   examAttempts,
+  examClasses,
   exams,
   students,
 } from "./schema";
 
 export const getUserProgress = cache(async () => {
-  const { userId } = await auth();
+  const userId = (await getSessionUser())?.id;
 
   if (!userId) {
     return null;
@@ -22,29 +23,25 @@ export const getUserProgress = cache(async () => {
   return data;
 });
 
-export const getExams = cache(async () => {
-  const data = await db.query.exams.findMany();
-
-  return data;
-});
-
-export const getExamsById = cache(async (examId: number) => {
-  const data = await db.query.exams.findFirst({
-    where: eq(exams.id, examId),
-    with: {
-      questions: true,
-    },
-  });
-
-  return data;
-});
-
 export const getExamsProgress = cache(async () => {
-  const { userId } = await auth();
+  const userId = (await getSessionUser())?.id;
   if (!userId) return null;
 
+  // Só provas ativas liberadas para a turma do aluno.
+  const me = await db.query.students.findFirst({
+    where: eq(students.userId, userId),
+    columns: { classId: true },
+  });
+  if (!me?.classId) return { examsWithProgress: [], firstUncompletedExam: undefined };
+
   const examsWithProgress = await db.query.exams.findMany({
-    where: eq(exams.isActive, true),
+    where: and(
+      eq(exams.isActive, true),
+      inArray(
+        exams.id,
+        db.select({ id: examClasses.examId }).from(examClasses).where(eq(examClasses.classId, me.classId))
+      )
+    ),
     with: {
       examAttempts: {
         where: eq(examAttempts.studentId, userId),
@@ -78,7 +75,7 @@ export const getExamsProgress = cache(async () => {
 });
 
 export const getStudentStats = cache(async () => {
-  const { userId } = await auth();
+  const userId = (await getSessionUser())?.id;
   if (!userId) return null;
 
   // 1. Buscamos as tentativas do aluno que JÁ POSSUEM um resultado

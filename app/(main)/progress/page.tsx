@@ -1,9 +1,11 @@
 import { getStudentStats, getUserProgress } from "@/db/queries";
 import { ScoreChart } from "./score-chart";
 import { redirect } from "next/navigation";
+import { requireUserPage } from "@/lib/session";
 import { CheckCircle2, TrendingUp, GraduationCap } from "lucide-react";
 
 export default async function ProgressPage() {
+  await requireUserPage();
   const stats = await getStudentStats();
   const student = await getUserProgress();
 

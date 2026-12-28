@@ -1,113 +1,63 @@
 "use client";
 
-import { useEffect, useState, useRef, useCallback } from "react";
+import { useEffect, useRef } from "react";
+
+export type ExamEventType =
+  | "tab_hidden"
+  | "fullscreen_exit"
+  | "copy_attempt"
+  | "paste_attempt"
+  | "context_menu";
 
 interface ExamSecurityProps {
-  onViolation: () => void;
-  warnings: number;
+  onEvent: (type: ExamEventType) => void;
 }
 
-export default function ExamSecurity({ onViolation, warnings }: ExamSecurityProps) {
-  const [isFullscreen, setIsFullscreen] = useState(false);
-  const lastViolationTime = useRef<number>(0);
-
-  // Corrigido: Função memorizada que gerencia o cooldown com segurança
-  const triggerViolation = useCallback(() => {
-    const now = Date.now();
-    // Se passaram menos de 2 segundos desde o último aviso, ignora
-    if (now - lastViolationTime.current > 2000) {
-      lastViolationTime.current = now;
-      onViolation();
-    }
-  }, [onViolation]);
+// Registra (não pune) sinais de perda de foco. A decisão fica com o professor,
+// que vê a contagem de eventos nos resultados. Não bloqueia atalhos do teclado
+// (isso atrapalha leitores de tela e não impede cola real).
+export default function ExamSecurity({ onEvent }: ExamSecurityProps) {
+  const last = useRef<Record<string, number>>({});
 
   useEffect(() => {
-    // 1. Bloqueio de Teclas e Cliques
-    const handleKeyDown = (e: KeyboardEvent) => {
-      const isDevTools = e.key === 'F12' || 
-                         (e.ctrlKey && e.shiftKey && (e.key === 'I' || e.key === 'J' || e.key === 'C')) || 
-                         (e.ctrlKey && e.key === 'U');
-      
-      const isCopyPaste = (e.ctrlKey || e.metaKey) && 
-                          (e.key === 'c' || e.key === 'v' || e.key === 'x' || e.key === 'a');
-      
-      if (isDevTools || isCopyPaste || e.key === 'PrintScreen') {
-        e.preventDefault();
-        triggerViolation();
-      }
+    const fire = (type: ExamEventType) => {
+      const now = Date.now();
+      if (now - (last.current[type] ?? 0) < 2000) return;
+      last.current[type] = now;
+      onEvent(type);
     };
 
-    const preventDefault = (e: Event) => {
+    const onVisibility = () => {
+      if (document.hidden) fire("tab_hidden");
+    };
+    const onFullscreen = () => {
+      if (!document.fullscreenElement && last.current.__wasFs) fire("fullscreen_exit");
+      last.current.__wasFs = document.fullscreenElement ? 1 : 0;
+    };
+    const block = (type: ExamEventType) => (e: Event) => {
       e.preventDefault();
-      triggerViolation();
+      fire(type);
     };
+    const onCopy = block("copy_attempt");
+    const onCut = block("copy_attempt");
+    const onPaste = block("paste_attempt");
+    const onContext = block("context_menu");
 
-    document.addEventListener('copy', preventDefault);
-    document.addEventListener('cut', preventDefault);
-    document.addEventListener('paste', preventDefault);
-    document.addEventListener('contextmenu', preventDefault);
-    document.addEventListener('keydown', handleKeyDown);
-
-    // 2. Lógica de Tela Cheia
-    const requestFullscreen = async () => {
-      try {
-        if (!document.fullscreenElement) {
-          await document.documentElement.requestFullscreen();
-          setIsFullscreen(true);
-        }
-      } catch (err) {
-        console.warn('Fullscreen bloqueado:', err);
-      }
-    };
-
-    const handleFullscreenChange = () => {
-      if (!document.fullscreenElement) {
-        setIsFullscreen(false);
-        triggerViolation();
-      } else {
-        setIsFullscreen(true);
-      }
-    };
-
-    // 3. Lógica de Troca de Aba (Visibility)
-    const handleVisibilityChange = () => {
-      if (document.hidden) {
-        triggerViolation();
-        document.title = "⚠️ VOLTE PARA A PROVA!";
-      } else {
-        document.title = "Exame em andamento";
-      }
-    };
-
-    requestFullscreen();
-
-    document.addEventListener('fullscreenchange', handleFullscreenChange);
-    document.addEventListener('visibilitychange', handleVisibilityChange);
-
+    document.addEventListener("visibilitychange", onVisibility);
+    document.addEventListener("fullscreenchange", onFullscreen);
+    document.addEventListener("copy", onCopy);
+    document.addEventListener("cut", onCut);
+    document.addEventListener("paste", onPaste);
+    document.addEventListener("contextmenu", onContext);
     return () => {
-      document.removeEventListener('copy', preventDefault);
-      document.removeEventListener('cut', preventDefault);
-      document.removeEventListener('paste', preventDefault);
-      document.removeEventListener('contextmenu', preventDefault);
-      document.removeEventListener('keydown', handleKeyDown);
-      document.removeEventListener('fullscreenchange', handleFullscreenChange);
-      document.removeEventListener('visibilitychange', handleVisibilityChange);
+      document.removeEventListener("visibilitychange", onVisibility);
+      document.removeEventListener("fullscreenchange", onFullscreen);
+      document.removeEventListener("copy", onCopy);
+      document.removeEventListener("cut", onCut);
+      document.removeEventListener("paste", onPaste);
+      document.removeEventListener("contextmenu", onContext);
     };
-  }, [triggerViolation]);
+  }, [onEvent]);
 
-  return (
-    <div className="fixed top-4 right-4 z-50 pointer-events-none select-none">
-      <div className="flex items-center gap-2 bg-white/90 border border-red-200 rounded-lg px-3 py-2 shadow-sm backdrop-blur-sm">
-        <div className={`w-3 h-3 rounded-full ${isFullscreen ? 'bg-green-500' : 'bg-yellow-500'} animate-pulse`}></div>
-        <span className="text-sm font-medium text-red-700">
-          {isFullscreen ? 'Monitoramento Ativo' : 'Ajuste a Tela Cheia'}
-        </span>
-        {warnings > 0 && (
-          <span className="text-xs bg-red-600 text-white px-2 py-1 rounded-md font-bold">
-            Avisos: {warnings}/3
-          </span>
-        )}
-      </div>
-    </div>
-  );
+  return null;
 }

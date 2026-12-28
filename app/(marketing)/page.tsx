@@ -1,15 +1,7 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import {
-  ClerkLoaded,
-  ClerkLoading,
-  SignedIn,
-  SignedOut,
-  SignInButton,
-  SignUpButton,
-} from "@clerk/nextjs";
-import { Loader, ChevronRight, Sparkles, CheckCircle2 } from "lucide-react";
+import { ChevronRight, Sparkles, CheckCircle2 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 
@@ -84,45 +76,15 @@ export default function Home() {
 
           {/* Ações e Auth */}
           <div className="w-full max-w-sm flex flex-col gap-4 pt-4">
-            <ClerkLoading>
-              <div className="flex justify-center p-4">
-                <Loader className="h-8 w-8 animate-spin text-primary" />
-              </div>
-            </ClerkLoading>
-
-            <ClerkLoaded>
-              <SignedOut>
-                <SignUpButton
-                  mode="modal"
-                  forceRedirectUrl="/dashboard"
-                  fallbackRedirectUrl="/dashboard"
-                >
-                  <Button size="icon" className="w-full text-lg h-14 shadow-lg shadow-primary/25 hover:shadow-primary/40 transition-all">
-                    Começar Jornada Gratuitamente
-                    <ChevronRight className="ml-2 h-5 w-5" />
-                  </Button>
-                </SignUpButton>
-
-                <SignInButton
-                  mode="modal"
-                  forceRedirectUrl="/dashboard"
-                  fallbackRedirectUrl="/dashboard"
-                >
-                  <Button size="lg" variant="ghost" className="w-full text-slate-600 hover:text-primary hover:bg-primary/5">
-                    Já sou parte do projeto (Entrar)
-                  </Button>
-                </SignInButton>
-              </SignedOut>
-
-              <SignedIn>
-                <Button size="icon" className="w-full text-lg h-14 shadow-xl" asChild>
-                  <Link href="/dashboard">
-                    Ir para o Dashboard
-                    <ChevronRight className="ml-2 h-5 w-5" />
-                  </Link>
-                </Button>
-              </SignedIn>
-            </ClerkLoaded>
+            <Button size="icon" className="w-full text-lg h-14 shadow-lg shadow-primary/25 hover:shadow-primary/40 transition-all" asChild>
+              <Link href="/entrar">
+                Entrar com meu código
+                <ChevronRight className="ml-2 h-5 w-5" />
+              </Link>
+            </Button>
+            <Button size="lg" variant="ghost" className="w-full text-slate-600 hover:text-primary hover:bg-primary/5" asChild>
+              <Link href="/entrar/professor">Sou professor</Link>
+            </Button>
           </div>
         </div>
       </div>

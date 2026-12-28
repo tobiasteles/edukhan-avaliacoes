@@ -1,7 +1,9 @@
 import { getExamsProgress } from "@/db/queries";
+import { requireUserPage } from "@/lib/session";
 import { List } from "./list";
 
 export default async function DashboardPage() {
+  await requireUserPage();
   const progressData = await getExamsProgress();
 
   return (

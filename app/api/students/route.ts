@@ -1,62 +1,35 @@
-// app/api/students/route.ts
+import { randomUUID } from "node:crypto";
+import { desc, inArray } from "drizzle-orm";
 import { NextResponse } from "next/server";
 import db from "@/db/drizzle";
 import { students } from "@/db/schema";
+import { newUniqueCode } from "@/lib/access-code";
+import { handle, HttpError, listResponse, readJson } from "@/lib/http";
+import { assertClass, ownedClassIds } from "@/lib/scope";
+import { requireStaff } from "@/lib/session";
+import { studentInput } from "@/lib/validators";
 
-export const GET = async () => {
-    const data = await db.query.students.findMany();
+export const GET = handle(async () => {
+  const user = await requireStaff();
+  const data = await db.query.students.findMany({
+    columns: { codeHash: false },
+    where: user.role === "admin" ? undefined : inArray(students.classId, ownedClassIds(user)),
+    orderBy: [desc(students.createdAt)],
+  });
+  return listResponse("students", data.map((s) => ({ ...s, id: s.userId })));
+});
 
-    // 1. Transformar userId em id para o React Admin
-    const formattedData = data.map((item) => ({
-        ...item,
-        id: item.userId, // O React Admin EXIGE a chave "id"
-    }));
+// Cria o aluno e devolve o código UMA vez (o banco guarda só o hash).
+export const POST = handle(async (req) => {
+  const user = await requireStaff();
+  const body = studentInput.parse(await readJson(req));
+  if (user.role !== "admin" && !body.classId) throw new HttpError(400, "Escolha uma turma");
+  if (body.classId) await assertClass(user, body.classId);
 
-    // 2. O simpleRestProvider exige o header Content-Range para paginação
-    // Formato: students 0-total/total
-    const total = formattedData.length;
-
-    return new NextResponse(JSON.stringify(formattedData), {
-        status: 200,
-        headers: {
-            "Content-Type": "application/json",
-            "Content-Range": `students 0-${total}/${total}`,
-            "Access-Control-Expose-Headers": "Content-Range",
-        },
-    });
-};
-
-
-export const POST = async (req: Request) => {
-  try {
-    const body = await req.json();
-
-    // Verificação de segurança
-    if (!body.userId) {
-       return NextResponse.json({ error: "O campo userId é obrigatório" }, { status: 400 });
-    }
-
-    const data = await db.insert(students).values({
-      userId: body.userId, // Garante que o ID digitado no form vá para o banco
-      name: body.name,
-      birthDate: "",
-      grade: body.grade,
-      schoolName: body.schoolName,
-      unit: body.unit,
-      city: body.city,
-      state: body.state,
-      userImageSrc: body.userImageSrc || "/user.png",
-    }).returning();
-
-    const newItem = data[0];
-
-    return NextResponse.json({
-      ...newItem,
-      id: newItem.userId,
-    }, { status: 201 });
-
-  } catch (error) {
-    console.error("Erro detalhado no POST:", error);
-    return NextResponse.json({ error: "Erro ao criar estudante" }, { status: 500 });
-  }
-};
+  const { code, hash } = await newUniqueCode();
+  const [created] = await db
+    .insert(students)
+    .values({ ...body, userId: randomUUID(), codeHash: hash, codeIssuedAt: new Date() })
+    .returning({ userId: students.userId, name: students.name, active: students.active, classId: students.classId });
+  return NextResponse.json({ ...created, id: created.userId, accessCode: code }, { status: 201 });
+});

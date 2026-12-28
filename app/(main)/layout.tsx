@@ -1,3 +1,4 @@
+import { AppShell } from "@/components/app-shell";
 import { MobileHeader } from "@/components/mobile-header";
 import { Sidebar } from "@/components/sidebar";
 
@@ -7,15 +8,16 @@ type Props = {
 
 const MainLayout = ({ children }: Props) => {
      return (
-        <>
-        <MobileHeader />
-        <Sidebar className="hidden lg:flex" />
-          <main className="lg:pl-64 h-full pt-12.5 lg:pt-0">  
-            <div className="max-w-264 mx-auto pt-6 h-full">
-                {children}
-            </div>
-            </main>
-        </>
+        <AppShell
+          chrome={
+            <>
+              <MobileHeader />
+              <Sidebar className="hidden lg:flex" />
+            </>
+          }
+        >
+          {children}
+        </AppShell>
      )
 }
 

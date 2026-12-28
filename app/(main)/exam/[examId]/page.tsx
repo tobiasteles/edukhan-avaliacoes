@@ -1,56 +1,102 @@
-// app/(main)/exam/[examId]/page.tsx
+import Link from "next/link";
 import { redirect } from "next/navigation";
-import { auth } from "@clerk/nextjs/server";
+import { and, count, desc, eq, isNull } from "drizzle-orm";
 import db from "@/db/drizzle";
-import { examAttempts, students } from "@/db/schema";
-import { eq, and, isNull } from "drizzle-orm";
+import { examAttempts, questions } from "@/db/schema";
+import { finalizeAttempt, getAvailableExam, getDeadline } from "@/lib/exam-service";
+import { requireUserPage } from "@/lib/session";
+import { StartButton } from "./start-button";
 
 type Props = {
   params: Promise<{ examId: string }>;
 };
 
-export default async function ExamPage({ params }: Props) {
+// Página somente leitura: NÃO cria tentativa (a criação é uma Server Action explícita).
+export default async function ExamIntroPage({ params }: Props) {
   const { examId } = await params;
   const examIdNumber = Number(examId);
-  const { userId } = await auth();
+  if (!Number.isInteger(examIdNumber) || examIdNumber <= 0) redirect("/dashboard");
 
-  if (!userId) redirect("/sign-in");
+  const user = await requireUserPage();
 
-  // 1. Verifica se o perfil do aluno existe no banco
-  const student = await db.query.students.findFirst({
-    where: eq(students.userId, userId),
-  });
+  const exam = await getAvailableExam(user.id, examIdNumber);
+  if (!exam) redirect("/dashboard");
 
-  // 2. Verifica se já existe uma tentativa aberta
-  const existingAttempt = await db.query.examAttempts.findFirst({
+  const open = await db.query.examAttempts.findFirst({
     where: and(
       eq(examAttempts.examId, examIdNumber),
-      eq(examAttempts.studentId, userId),
+      eq(examAttempts.studentId, user.id),
       isNull(examAttempts.completedAt)
     ),
   });
-
-  // --- LÓGICA DE REDIRECIONAMENTO ---
-
-  // Se o aluno não tem perfil, ele PRECISA preencher o formulário.
-  // Mas o formulário precisa de um attemptId. Vamos criar a tentativa APENAS se o aluno existir.
-  // Se não existir, mandamos para uma rota que trate a criação do aluno primeiro.
-  
-  if (!student) {
-    // Redirecionamos para uma página de "pré-tentativa" que captura os dados do aluno
-    // Vamos passar apenas o examId, pois o attempt só será criado após o form.
-    redirect(`/exam/${examIdNumber}/setup`);
+  if (open) {
+    if (new Date() < getDeadline(open, exam)) {
+      redirect(`/exam/${examIdNumber}/attempt/${open.id}/take`);
+    }
+    await finalizeAttempt(open.id);
   }
 
-  if (existingAttempt) {
-    redirect(`/exam/${examIdNumber}/attempt/${existingAttempt.id}/take`);
-  }
+  const [used] = await db
+    .select({ total: count() })
+    .from(examAttempts)
+    .where(and(eq(examAttempts.examId, examIdNumber), eq(examAttempts.studentId, user.id)));
+  const [q] = await db
+    .select({ total: count() })
+    .from(questions)
+    .where(eq(questions.examId, examIdNumber));
+  const last = await db.query.examAttempts.findFirst({
+    where: and(eq(examAttempts.examId, examIdNumber), eq(examAttempts.studentId, user.id)),
+    orderBy: [desc(examAttempts.startedAt)],
+  });
 
-  // Se o aluno existe e não tem tentativa, cria uma e vai para a prova
-  const [newAttempt] = await db.insert(examAttempts).values({
-    examId: examIdNumber,
-    studentId: userId,
-  }).returning();
+  const attemptsLeft = Math.max(0, exam.maxAttempts - (used?.total ?? 0));
 
-  redirect(`/exam/${examIdNumber}/attempt/${newAttempt.id}/take`);
+  return (
+    <div className="mx-auto max-w-xl px-4 py-10">
+      <div className="rounded-2xl border border-stone-200 bg-white p-6 shadow-sm sm:p-8">
+        <h1 className="text-2xl font-bold">{exam.title}</h1>
+        {exam.description && <p className="mt-2 text-stone-600">{exam.description}</p>}
+
+        <dl className="mt-6 grid grid-cols-3 gap-3 text-center">
+          <div className="rounded-xl bg-stone-50 p-3">
+            <dt className="text-sm text-stone-600">Questões</dt>
+            <dd className="text-2xl font-bold tabular-nums">{q?.total ?? 0}</dd>
+          </div>
+          <div className="rounded-xl bg-stone-50 p-3">
+            <dt className="text-sm text-stone-600">Tempo</dt>
+            <dd className="text-2xl font-bold tabular-nums">{exam.durationMinutes} min</dd>
+          </div>
+          <div className="rounded-xl bg-stone-50 p-3">
+            <dt className="text-sm text-stone-600">Tentativas</dt>
+            <dd className="text-2xl font-bold tabular-nums">{attemptsLeft}/{exam.maxAttempts}</dd>
+          </div>
+        </dl>
+
+        <ul className="mt-6 list-disc space-y-1 pl-5 text-stone-700">
+          <li>O tempo é contado pelo sistema e continua correndo se você recarregar a página.</li>
+          <li>Suas respostas são salvas automaticamente.</li>
+          <li>Você pode marcar questões para revisar e voltar a elas antes de enviar.</li>
+          <li>Ao acabar o tempo, a prova é enviada sozinha.</li>
+        </ul>
+
+        <div className="mt-8">
+          {attemptsLeft > 0 ? (
+            <StartButton examId={exam.id} />
+          ) : (
+            <div className="space-y-3">
+              <p className="text-stone-600">Você já usou todas as tentativas desta prova.</p>
+              {last && (
+                <Link
+                  className="font-bold text-blue-700 underline"
+                  href={`/exam/${exam.id}/attempt/${last.id}/result`}
+                >
+                  Ver meu resultado
+                </Link>
+              )}
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
 }

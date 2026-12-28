@@ -1,17 +1,16 @@
 
 
-import { getIsAdmin } from "@/lib/admin";
+import { getSessionUser } from "@/lib/session";
 import { redirect } from "next/navigation";
 import { AdminClient } from "./admin-client";
 
 const AdminPage = async () => {
-  const isAdmin = await getIsAdmin();
+  const user = await getSessionUser();
 
-  if (!isAdmin) {
-    redirect("/");
-  }
+  if (!user) redirect("/entrar/professor");
+  if (user.role === "student") redirect("/dashboard");
 
-  return <AdminClient />
+  return <AdminClient role={user.role} />
 };
 
 export default AdminPage;

@@ -7,7 +7,7 @@ export const OptionList = () => (
             <ReferenceField source="questionId" reference="questions" label="Questão">
                 <TextField source="content" />
             </ReferenceField>
-            <TextField source="text" label="Texto da Opção" />
+            <TextField source="content" label="Texto da Opção" />
             <BooleanField source="isCorrect" label="Correta?" />
         </Datagrid>
     </List>

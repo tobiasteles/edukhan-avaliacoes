@@ -10,7 +10,8 @@ export const ExamResultList = () => (
             <TextField source="studentName" label="Aluno" />
 
             <NumberField source="score" label="Pontuação" />
-            <DateField source="createdAt" label="Início" showTime />
+            <NumberField source="focusEvents" label="Saídas de foco" />
+            <DateField source="startedAt" label="Início" showTime />
             <DateField source="completedAt" label="Finalizado em" showTime />
         </Datagrid>
     </List>

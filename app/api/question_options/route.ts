@@ -1,40 +1,28 @@
+import { desc, inArray } from "drizzle-orm";
 import { NextResponse } from "next/server";
 import db from "@/db/drizzle";
 import { questionOptions } from "@/db/schema";
-import { desc } from "drizzle-orm";
+import { handle, listResponse, readJson } from "@/lib/http";
+import { assertQuestion, ownedQuestionIds } from "@/lib/scope";
+import { requireStaff } from "@/lib/session";
+import { optionInput } from "@/lib/validators";
 
-export const GET = async () => {
-    const data = await db.query.questionOptions.findMany({
-        orderBy: [desc(questionOptions.id)],
-    });
+export const GET = handle(async () => {
+  const user = await requireStaff();
+  const data = await db.query.questionOptions.findMany({
+    where:
+      user.role === "admin"
+        ? undefined
+        : inArray(questionOptions.questionId, ownedQuestionIds(user)),
+    orderBy: [desc(questionOptions.id)],
+  });
+  return listResponse("question_options", data);
+});
 
-    const formattedData = data.map(item => ({ ...item, id: item.id }));
-    const total = formattedData.length;
-
-    return new NextResponse(JSON.stringify(formattedData), {
-        status: 200,
-        headers: {
-            "Content-Type": "application/json",
-            "Content-Range": `question_options 0-${total}/${total}`,
-            "Access-Control-Expose-Headers": "Content-Range",
-        },
-    });
-};
-
-export const POST = async (req: Request) => {
-    try {
-        const body = await req.json();
-
-        const [newOption] = await db.insert(questionOptions).values({
-            questionId: Number(body.questionId),
-            content: body.content,
-            isCorrect: Boolean(body.isCorrect),
-            imageSrc: body.imageSrc,
-        }).returning();
-
-        return NextResponse.json({ ...newOption, id: newOption.id }, { status: 201 });
-    } catch (error) {
-        console.error(error);
-        return NextResponse.json({ error: "Erro ao criar opção" }, { status: 400 });
-    }
-};
+export const POST = handle(async (req) => {
+  const user = await requireStaff();
+  const body = optionInput.parse(await readJson(req));
+  await assertQuestion(user, body.questionId);
+  const [created] = await db.insert(questionOptions).values(body).returning();
+  return NextResponse.json(created, { status: 201 });
+});

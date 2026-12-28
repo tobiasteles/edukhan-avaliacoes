@@ -1,4 +1,3 @@
-import { ClerkProvider } from "@clerk/nextjs";
 import type { Metadata } from "next";
 import { Kode_Mono } from "next/font/google";
 import "./globals.css";
@@ -19,7 +18,6 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <ClerkProvider>
     <html lang="pt-BR">
       <body
         className={kode_Mono.className}
@@ -27,6 +25,5 @@ export default function RootLayout({
         {children}
       </body>
     </html>
-    </ClerkProvider>
   );
 }

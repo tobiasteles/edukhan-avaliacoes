@@ -26,11 +26,21 @@ export const QuestionCreate = () => (
                 source="type"
                 choices={[
                     { id: "multiple_choice", name: "Múltipla Escolha" },
-                    { id: "assist", name: "Assistida" }
+                    { id: "true_false", name: "Verdadeiro ou Falso" }
                 ]}
                 validate={[required()]}
             />
             {/* Seleciona o Exame de uma lista vinda do banco */}
+            <SelectInput
+                label="Disciplina"
+                source="subject"
+                emptyText="(não informada)"
+                choices={[
+                    { id: "matematica", name: "Matemática" },
+                    { id: "portugues", name: "Língua Portuguesa" },
+                    { id: "outra", name: "Outra" }
+                ]}
+            />
             <ReferenceInput source="examId" reference="exams" label="Vincular ao Exame">
                 <SelectInput optionText="title" validate={[required()]} />
             </ReferenceInput>

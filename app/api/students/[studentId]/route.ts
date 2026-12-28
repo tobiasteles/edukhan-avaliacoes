@@ -1,73 +1,47 @@
-import db from "@/db/drizzle";
-import { students } from "@/db/schema";
 import { eq } from "drizzle-orm";
 import { NextResponse } from "next/server";
+import db from "@/db/drizzle";
+import { students } from "@/db/schema";
+import { handle, HttpError, readJson } from "@/lib/http";
+import { assertClass, assertStudent } from "@/lib/scope";
+import { destroySessionsFor, requireStaff } from "@/lib/session";
+import { studentInput } from "@/lib/validators";
 
-type Props = {
-  params: Promise<{ studentId: string }>;
-};
+type P = { studentId: string };
 
-export const GET = async (req: Request, { params }: Props) => {
-  // 1. Unwrapping params (Obrigatório no Next.js 16)
+export const GET = handle<P>(async (_req, { params }) => {
+  const user = await requireStaff();
   const { studentId } = await params;
+  const { codeHash: _omit, ...data } = await assertStudent(user, studentId);
+  return NextResponse.json({ ...data, id: data.userId });
+});
 
-  const data = await db.query.students.findFirst({
-    where: eq(students.userId, studentId),
-  });
-
-  if (!data) {
-    return NextResponse.json({ error: "Estudante não encontrado" }, { status: 404 });
-  }
-
-  // 2. Retornar com a chave "id" para o React Admin
-  return NextResponse.json({
-    ...data,
-    id: data.userId,
-  });
-};
-
-export const PUT = async (req: Request, { params }: Props) => {
+export const PUT = handle<P>(async (req, { params }) => {
+  const user = await requireStaff();
   const { studentId } = await params;
-  const body = await req.json();
-  
-  // Removemos campos sensíveis ou automáticos do corpo do update
-  const { ...updateData } = body;
-
-  const [updatedData] = await db
+  await assertStudent(user, studentId);
+  const body = studentInput.partial().parse(await readJson(req));
+  if (body.classId) await assertClass(user, body.classId); // não mover para turma alheia
+  if (body.classId === null && user.role !== "admin") throw new HttpError(400, "Escolha uma turma");
+  const [updated] = await db
     .update(students)
-    .set({
-      ...updateData,
-      // Garante que campos numéricos sejam tratados corretamente
-      birthDate: updateData.birthDate || "",
-      grade: updateData.grade ? Number(updateData.grade) : undefined,
-    })
+    .set(body)
     .where(eq(students.userId, studentId))
-    .returning();
+    .returning({ userId: students.userId, name: students.name, active: students.active, classId: students.classId });
+  if (!updated) throw new HttpError(404, "Falha ao atualizar");
+  if (body.active === false) await destroySessionsFor(studentId);
+  return NextResponse.json({ ...updated, id: updated.userId });
+});
 
-  if (!updatedData) {
-    return NextResponse.json({ error: "Falha ao atualizar" }, { status: 404 });
-  }
-
-  return NextResponse.json({
-    ...updatedData,
-    id: updatedData.userId,
-  });
-};
-
-export const DELETE = async (req: Request, { params }: Props) => {
+export const DELETE = handle<P>(async (_req, { params }) => {
+  const user = await requireStaff();
   const { studentId } = await params;
-
-  const [deletedData] = await db
+  await assertStudent(user, studentId);
+  const [deleted] = await db
     .delete(students)
     .where(eq(students.userId, studentId))
-    .returning();
-
-  if (!deletedData) {
-    return NextResponse.json({ error: "Falha ao deletar" }, { status: 404 });
-  }
-
-  return NextResponse.json({
-    ...deletedData,
-    id: deletedData.userId,
-  });
-};
+    .returning({ userId: students.userId });
+  if (!deleted) throw new HttpError(404, "Falha ao deletar");
+  await destroySessionsFor(studentId);
+  return NextResponse.json({ id: deleted.userId });
+});
