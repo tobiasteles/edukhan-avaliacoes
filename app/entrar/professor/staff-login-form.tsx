@@ -27,7 +27,7 @@ export function StaffLoginForm() {
       <button
         type="submit"
         disabled={pending}
-        className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-xl disabled:opacity-50"
+        className="chanfro w-full bg-ek-azul hover:bg-blue-800 text-white font-kode font-bold py-3 disabled:opacity-50 focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-white"
       >
         {pending ? "Entrando..." : "Entrar"}
       </button>
