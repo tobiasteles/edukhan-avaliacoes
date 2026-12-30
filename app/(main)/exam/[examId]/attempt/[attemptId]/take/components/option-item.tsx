@@ -24,7 +24,7 @@ export function OptionItem({ questionId, letter, content, imageSrc, selected, di
         className="peer sr-only"
       />
       <div
-        className={`flex gap-4 rounded-xl border-2 p-4 transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-blue-700 peer-focus-visible:ring-offset-2 ${
+        className={`flex gap-4 rounded-sm border-2 p-4 transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-blue-700 peer-focus-visible:ring-offset-2 ${
           selected
             ? "border-blue-700 bg-blue-50"
             : "border-stone-200 bg-white group-hover:border-stone-400 group-hover:bg-stone-50"
@@ -41,7 +41,7 @@ export function OptionItem({ questionId, letter, content, imageSrc, selected, di
         <div className="min-w-0 flex-1">
           <p className="whitespace-pre-wrap text-lg leading-7">{content}</p>
           {imageSrc && (
-            <div className="relative mt-3 h-40 w-full overflow-hidden rounded-lg bg-stone-100">
+            <div className="relative mt-3 h-40 w-full overflow-hidden rounded-sm bg-stone-100">
               <Image src={imageSrc} alt={`Imagem da alternativa ${letter}`} fill className="object-contain" />
             </div>
           )}

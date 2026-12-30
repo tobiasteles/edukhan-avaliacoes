@@ -19,7 +19,7 @@ export function StartButton({ examId }: { examId: number }) {
             if (res?.error) setError(res.error);
           })
         }
-        className="w-full rounded-full bg-blue-700 py-3 text-lg font-bold text-white hover:bg-blue-800 disabled:opacity-60"
+        className="w-full chanfro font-kode bg-ek-azul py-3 text-lg font-bold text-white hover:bg-blue-800 disabled:opacity-60"
       >
         {pending ? "Iniciando..." : "Começar prova"}
       </button>
