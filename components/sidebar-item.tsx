@@ -3,17 +3,17 @@
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LucideIcon } from "lucide-react";
+import { Bloco, type NomeDoBloco } from "@/components/brand/bloco";
 
 type Props = {
   label: string;
-  icon: LucideIcon;
+  bloco: NomeDoBloco;
   href: string;
 };
 
 export const SidebarItem = ({
   label,
-  icon: Icon,
+  bloco,
   href,
 }: Props) => {
   const pathname = usePathname();
@@ -21,12 +21,12 @@ export const SidebarItem = ({
 
   return (
     <Button
-      variant={active ? "sidebarOutline" : "sidebar"}
-      className="justify-start h-13 gap-x-3"
+      variant="ghost"
+      className={`justify-start h-13 gap-x-3 ${active ? "bg-ek-azul/10 text-ek-azul" : "text-ek-tinta"}`}
       asChild
     >
-      <Link href={href}>
-        <Icon className="h-6 w-6" />
+      <Link href={href} aria-current={active ? "page" : undefined}>
+        <Bloco nome={bloco} />
         {label}
       </Link>
     </Button>
