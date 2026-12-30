@@ -3,6 +3,21 @@
 
 @custom-variant dark (&:is(.dark *));
 
+@theme {
+  /* Manual da Marca Edukhan v2.0 */
+  --color-ek-azul: #0a28e6;
+  --color-ek-celeste: #4db5ea;
+  --color-ek-roxo: #6e55f5;
+  --color-ek-verde: #99de81;
+  --color-ek-rosa: #e073e5;
+  --color-ek-amarelo: #f5cd50;
+  --color-ek-tinta: #101a45;
+  /* as telas que já usam "blue" passam a usar o azul da marca */
+  --color-blue-600: #0a28e6;
+  --color-blue-700: #0920bd;
+  --color-blue-800: #071a99;
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -47,14 +62,14 @@
 }
 
 :root {
-  --radius: 0.625rem;
+  --radius: 0.25rem;
   --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
+  --foreground: #101a45;
   --card: oklch(1 0 0);
   --card-foreground: oklch(0.145 0 0);
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
+  --primary: #0a28e6;
   --primary-foreground: oklch(0.985 0 0);
   --secondary: oklch(0.97 0 0);
   --secondary-foreground: oklch(0.205 0 0);
@@ -65,7 +80,7 @@
   --destructive: oklch(0.577 0.245 27.325);
   --border: oklch(0.922 0 0);
   --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
+  --ring: #0a28e6;
   --chart-1: oklch(0.646 0.222 41.116);
   --chart-2: oklch(0.6 0.118 184.704);
   --chart-3: oklch(0.398 0.07 227.392);
@@ -122,6 +137,21 @@
   body {
     @apply bg-background text-foreground;
   }
+}
+
+h1, h2, h3 {
+  font-family: var(--font-kode-mono), monospace;
+}
+
+/* Canto chanfrado, como no símbolo */
+@utility chanfro {
+  clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+}
+
+/* o recorte esconderia o contorno de foco: desenha por dentro */
+.chanfro:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: -6px;
 }
 
 .font-kode {

@@ -31,9 +31,9 @@ export function QuestionCard({
   onToggleMark,
 }: Props) {
   return (
-    <article className="rounded-2xl border border-stone-200 bg-white p-5 shadow-sm sm:p-8">
+    <article className="rounded-sm border border-stone-200 bg-white p-5 sm:p-8">
       <div className="mb-5 flex items-center justify-between gap-3">
-        <h2 className="text-xl font-bold text-blue-800">
+        <h2 className="text-xl font-bold text-ek-azul">
           Questão {number} <span className="font-normal text-stone-500">de {total}</span>
         </h2>
         <button
@@ -41,7 +41,7 @@ export function QuestionCard({
           aria-pressed={marked}
           disabled={disabled}
           onClick={onToggleMark}
-          className={`flex items-center gap-2 rounded-full border-2 px-3 py-1.5 text-sm font-bold transition-colors ${
+          className={`flex items-center gap-2 rounded-sm border-2 px-3 py-1.5 text-sm font-bold transition-colors ${
             marked
               ? "border-amber-500 bg-amber-100 text-amber-900"
               : "border-stone-300 text-stone-600 hover:border-amber-500"
@@ -56,7 +56,7 @@ export function QuestionCard({
 
       {question.imageSrc && (
         <figure className="mt-6">
-          <div className="relative aspect-[16/10] max-h-96 w-full overflow-hidden rounded-xl bg-stone-100">
+          <div className="relative aspect-[16/10] max-h-96 w-full overflow-hidden rounded-sm bg-stone-100">
             <Image
               src={question.imageSrc}
               alt={`Figura da questão ${number}`}

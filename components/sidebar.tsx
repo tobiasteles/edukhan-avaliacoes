@@ -5,7 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { SidebarItem } from "./sidebar-item";
 import { logout } from "@/actions/auth";
-import { BarChart3, LayoutDashboard, LogOut, Megaphone, ShoppingBag } from "lucide-react";
+import { LogOut } from "lucide-react";
 
 type Props = {
   className?: string;
@@ -21,17 +21,17 @@ export const Sidebar = ({ className }: Props) => {
     >
         <Link href="/dashboard">
       <div className="pt-8 pl-4 pb-7 flex items-center gap-x-3 max-w-full overflow-hidden">
-        <Image src="/SIMBOLO-3.png" height={50} width={50} alt="Logo" />
+        <Image src="/SIMBOLO-3.png" height={60} width={41} alt="Logo" />
         <h1 className="text-xl lg:text-lg font-extrabold text-blue-700 tracking-wide wrap-break-word w-full">
           Avaliações
         </h1>
       </div>
       </Link>
       <div className="flex flex-col gap-y-2 flex-1">
-        <SidebarItem label="Painel" href="/dashboard" icon={LayoutDashboard} />
-        <SidebarItem label="Progresso" href="/progress" icon={BarChart3} />
-        <SidebarItem label="Anúncios" href="/announcements" icon={Megaphone} />
-        <SidebarItem label="Lojinha" href="/pointBank" icon={ShoppingBag} />
+        <SidebarItem label="Painel" href="/dashboard" bloco="livro" />
+        <SidebarItem label="Progresso" href="/progress" bloco="grafico" />
+        <SidebarItem label="Anúncios" href="/announcements" bloco="raio" />
+        <SidebarItem label="Lojinha" href="/pointBank" bloco="trofeu" />
       </div>
       <div className="p-4">
         <form action={logout}>

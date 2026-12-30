@@ -53,20 +53,20 @@ export default async function ExamIntroPage({ params }: Props) {
 
   return (
     <div className="mx-auto max-w-xl px-4 py-10">
-      <div className="rounded-2xl border border-stone-200 bg-white p-6 shadow-sm sm:p-8">
+      <div className="rounded-sm border border-stone-200 bg-white p-6 sm:p-8">
         <h1 className="text-2xl font-bold">{exam.title}</h1>
         {exam.description && <p className="mt-2 text-stone-600">{exam.description}</p>}
 
         <dl className="mt-6 grid grid-cols-3 gap-3 text-center">
-          <div className="rounded-xl bg-stone-50 p-3">
+          <div className="rounded-sm bg-stone-50 p-3">
             <dt className="text-sm text-stone-600">Questões</dt>
             <dd className="text-2xl font-bold tabular-nums">{q?.total ?? 0}</dd>
           </div>
-          <div className="rounded-xl bg-stone-50 p-3">
+          <div className="rounded-sm bg-stone-50 p-3">
             <dt className="text-sm text-stone-600">Tempo</dt>
             <dd className="text-2xl font-bold tabular-nums">{exam.durationMinutes} min</dd>
           </div>
-          <div className="rounded-xl bg-stone-50 p-3">
+          <div className="rounded-sm bg-stone-50 p-3">
             <dt className="text-sm text-stone-600">Tentativas</dt>
             <dd className="text-2xl font-bold tabular-nums">{attemptsLeft}/{exam.maxAttempts}</dd>
           </div>

@@ -30,7 +30,7 @@ export function StudentLoginForm() {
           required
           placeholder="XXXX-XXXX"
           aria-describedby={state.error ? "code-error" : undefined}
-          className="w-full border-2 border-neutral-300 p-3 rounded-xl text-center text-2xl tracking-widest uppercase focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20 outline-none"
+          className="w-full border-2 border-neutral-300 p-3 rounded-sm font-kode text-center text-2xl tracking-widest uppercase focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20 outline-none"
         />
         <p className="text-xs text-neutral-500">O código foi entregue pelo seu professor.</p>
       </div>
@@ -42,7 +42,7 @@ export function StudentLoginForm() {
       <button
         type="submit"
         disabled={pending || code.length < 9}
-        className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-xl disabled:opacity-50"
+        className="chanfro w-full bg-ek-azul hover:bg-blue-800 text-white font-kode font-bold py-3 disabled:opacity-50 focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-white"
       >
         {pending ? "Entrando..." : "Entrar"}
       </button>

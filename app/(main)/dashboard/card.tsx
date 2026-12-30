@@ -1,5 +1,5 @@
 import { cn } from "@/lib/utils";
-import { Check, Trophy } from "lucide-react";
+import { Bloco } from "@/components/brand/bloco";
 
 type Props = {
   id: number;
@@ -10,58 +10,32 @@ type Props = {
   active?: boolean;
 };
 
-export const Card = ({  title, onClick, status, score, active }: Props) => {
-  const getIconByTitle = (title: string) => {
-    const normalized = title.toLowerCase();
-    if (normalized.includes("matem")) return "📐";
-    if (normalized.includes("ciên") || normalized.includes("cien")) return "🔬";
-    return "📘";
-  };
+const textos = {
+  available: { estado: "Disponível", acao: "Iniciar prova" },
+  active: { estado: "Em andamento", acao: "Continuar" },
+  completed: { estado: "Finalizada", acao: "Ver resultado" },
+};
+
+export const Card = ({ title, onClick, status, score, active }: Props) => {
+  const { estado, acao } = textos[status];
+  const feita = status === "completed";
 
   return (
-    <div
+    <button
+      type="button"
       onClick={onClick}
       className={cn(
-        "relative border-2 rounded-xl border-b-4 cursor-pointer flex flex-col items-center justify-between p-4 pb-6 min-h-56 transition-all",
-        status === "completed" ? "border-green-500 bg-green-50/50" : 
-        active ? "border-blue-600 bg-blue-50" : "hover:bg-black/5"
+        "flex min-h-52 cursor-pointer flex-col items-start gap-3 border-2 p-5 text-left hover:border-ek-azul focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ek-azul",
+        active && !feita && "border-ek-azul"
       )}
     >
-      <div className="h-6 w-full flex items-center justify-end">
-        {status === "completed" ? (
-          <Trophy className="text-green-600 h-5 w-5" />
-        ) : active && (
-          <div className="rounded-md bg-blue-700 flex items-center justify-center p-1.5">
-            <Check className="text-white h-3 w-3" />
-          </div>
-        )}
-      </div>
-
-      <p className="text-neutral-700 text-center font-bold mt-2">
-        {getIconByTitle(title)} {title}
-      </p>
-
-      {status === "completed" && (
-        <div className="mt-2 text-center">
-          <p className="text-xs text-neutral-500 font-bold uppercase">Nota</p>
-          <p className="text-xl font-black text-green-700">{score}</p>
-        </div>
-      )}
-
-      <span className={cn(
-        "mt-4 text-xs font-semibold px-3 py-1 rounded-full",
-        status === "completed" ? "bg-green-600 text-white" :
-        status === "active" ? "bg-blue-600 text-white" : "bg-neutral-200 text-neutral-600"
-      )}>
-        {status === "completed" ? "Finalizada" : status === "active" ? "Em andamento" : "Disponível"}
+      <Bloco nome={feita ? "trofeu" : status === "active" ? "raio" : "livro"} className="size-12" />
+      <span className="font-kode text-lg font-bold">{title}</span>
+      <span className={cn("px-2 py-0.5 text-sm font-bold", feita ? "bg-ek-verde" : status === "active" ? "bg-ek-amarelo" : "bg-neutral-100")}>
+        {estado}
       </span>
-
-      <p className={cn(
-        "mt-3 text-sm font-bold",
-        status === "completed" ? "text-green-700" : "text-blue-700"
-      )}>
-        {status === "completed" ? "Ver Resultado →" : status === "active" ? "Continuar →" : "Iniciar Prova →"}
-      </p>
-    </div>
+      {feita && <span className="text-sm">Acertos: <strong className="font-kode text-xl">{score}</strong></span>}
+      <span className="chanfro mt-auto w-full bg-ek-azul py-2.5 text-center font-kode font-bold text-white">{acao}</span>
+    </button>
   );
 };

@@ -54,7 +54,7 @@ export default function ExamComponent({ exam, attempt, saved, expiresAt, serverN
         <h2 className="text-2xl font-bold">Esta prova ainda não tem questões.</h2>
         <button
           onClick={() => router.push("/dashboard")}
-          className="rounded-full bg-blue-700 px-6 py-2 font-bold text-white"
+          className="chanfro font-kode bg-ek-azul px-6 py-2 font-bold text-white"
         >
           Voltar ao painel
         </button>
@@ -87,14 +87,14 @@ export default function ExamComponent({ exam, attempt, saved, expiresAt, serverN
       <div className="mx-auto grid max-w-6xl gap-8 px-4 pb-32 pt-6 lg:grid-cols-[minmax(0,1fr)_16rem] lg:pb-12">
         <div className="space-y-4">
           {session.leaveCount > 0 && (
-            <p role="status" className="flex items-start gap-2 rounded-xl bg-amber-50 p-3 text-sm text-amber-900">
+            <p role="status" className="flex items-start gap-2 rounded-sm bg-amber-50 p-3 text-sm text-amber-900">
               <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
               Você saiu da tela da prova {session.leaveCount} vez{session.leaveCount > 1 ? "es" : ""}.
               Tente manter o foco: o professor poderá ver esse registro.
             </p>
           )}
           {session.saveStatus === "error" && (
-            <p role="status" className="rounded-xl bg-amber-50 p-3 text-sm text-amber-900">
+            <p role="status" className="rounded-sm bg-amber-50 p-3 text-sm text-amber-900">
               Não conseguimos salvar sua última resposta. Ela será reenviada quando a conexão voltar
               ou ao finalizar.
             </p>
@@ -116,7 +116,7 @@ export default function ExamComponent({ exam, attempt, saved, expiresAt, serverN
               type="button"
               disabled={index === 0}
               onClick={() => go(index - 1)}
-              className="flex items-center gap-1 rounded-full border-2 border-stone-300 px-5 py-2 font-bold hover:border-blue-700 disabled:opacity-40"
+              className="flex items-center gap-1 rounded-sm border-2 border-stone-300 px-5 py-2 font-bold hover:border-blue-700 disabled:opacity-40"
             >
               <ChevronLeft className="h-5 w-5" aria-hidden /> Anterior
             </button>
@@ -124,7 +124,7 @@ export default function ExamComponent({ exam, attempt, saved, expiresAt, serverN
               <button
                 type="button"
                 onClick={() => setFinishOpen(true)}
-                className="rounded-full bg-blue-700 px-6 py-2 font-bold text-white hover:bg-blue-800"
+                className="chanfro font-kode bg-ek-azul px-6 py-2 font-bold text-white hover:bg-blue-800"
               >
                 Revisar e finalizar
               </button>
@@ -132,7 +132,7 @@ export default function ExamComponent({ exam, attempt, saved, expiresAt, serverN
               <button
                 type="button"
                 onClick={() => go(index + 1)}
-                className="flex items-center gap-1 rounded-full bg-blue-700 px-5 py-2 font-bold text-white hover:bg-blue-800"
+                className="flex items-center gap-1 chanfro font-kode bg-ek-azul px-5 py-2 font-bold text-white hover:bg-blue-800"
               >
                 Próxima <ChevronRight className="h-5 w-5" aria-hidden />
               </button>
@@ -141,7 +141,7 @@ export default function ExamComponent({ exam, attempt, saved, expiresAt, serverN
         </div>
 
         <aside className="hidden lg:block">
-          <div className="sticky top-32 rounded-2xl border border-stone-200 bg-white p-4">
+          <div className="sticky top-32 rounded-sm border border-stone-200 bg-white p-4">
             <h2 className="mb-3 text-sm font-bold text-stone-700">Suas questões</h2>
             <QuestionMap ids={ids} answers={session.answers} current={index} onGo={go} />
           </div>
@@ -156,14 +156,14 @@ export default function ExamComponent({ exam, attempt, saved, expiresAt, serverN
             aria-label="Questão anterior"
             disabled={index === 0}
             onClick={() => go(index - 1)}
-            className="rounded-full border-2 border-stone-300 p-3 disabled:opacity-40"
+            className="rounded-sm border-2 border-stone-300 p-3 disabled:opacity-40"
           >
             <ChevronLeft className="h-5 w-5" />
           </button>
           <button
             type="button"
             onClick={() => setMapOpen(true)}
-            className="flex flex-1 items-center justify-center gap-2 rounded-full border-2 border-stone-300 py-2.5 font-bold"
+            className="flex flex-1 items-center justify-center gap-2 rounded-sm border-2 border-stone-300 py-2.5 font-bold"
           >
             <LayoutGrid className="h-4 w-4" aria-hidden />
             Questões ({session.answeredCount}/{total})
@@ -172,7 +172,7 @@ export default function ExamComponent({ exam, attempt, saved, expiresAt, serverN
             <button
               type="button"
               onClick={() => setFinishOpen(true)}
-              className="rounded-full bg-blue-700 px-5 py-2.5 font-bold text-white"
+              className="chanfro font-kode bg-ek-azul px-5 py-2.5 font-bold text-white"
             >
               Finalizar
             </button>
@@ -181,7 +181,7 @@ export default function ExamComponent({ exam, attempt, saved, expiresAt, serverN
               type="button"
               aria-label="Próxima questão"
               onClick={() => go(index + 1)}
-              className="rounded-full bg-blue-700 p-3 text-white"
+              className="chanfro font-kode bg-ek-azul p-3 text-white"
             >
               <ChevronRight className="h-5 w-5" />
             </button>
@@ -202,7 +202,7 @@ export default function ExamComponent({ exam, attempt, saved, expiresAt, serverN
                 setMapOpen(false);
                 setFinishOpen(true);
               }}
-              className="mt-6 w-full rounded-full border-2 border-blue-700 py-2.5 font-bold text-blue-700"
+              className="mt-6 w-full rounded-sm border-2 border-blue-700 py-2.5 font-bold text-blue-700"
             >
               Finalizar prova
             </button>

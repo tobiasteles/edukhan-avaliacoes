@@ -41,7 +41,7 @@ export function ExamHeader({ title, answered, total, remainingMs, saveStatus, on
         <h1 className="min-w-0 flex-1 truncate text-base font-bold sm:text-lg">{title}</h1>
 
         <div
-          className={`flex items-center gap-2 rounded-full px-3 py-1.5 text-sm font-bold tabular-nums ${
+          className={`flex items-center gap-2 rounded-sm px-3 py-1.5 text-sm font-bold tabular-nums ${
             urgent ? "bg-amber-100 text-amber-900" : "bg-stone-100 text-stone-700"
           }`}
         >
@@ -62,7 +62,7 @@ export function ExamHeader({ title, answered, total, remainingMs, saveStatus, on
         <button
           type="button"
           onClick={onFinish}
-          className="hidden rounded-full border-2 border-stone-300 px-4 py-1.5 text-sm font-bold hover:border-blue-700 hover:text-blue-700 sm:block"
+          className="hidden rounded-sm border-2 border-stone-300 px-4 py-1.5 text-sm font-bold hover:border-blue-700 hover:text-blue-700 sm:block"
         >
           Finalizar
         </button>
@@ -75,9 +75,9 @@ export function ExamHeader({ title, answered, total, remainingMs, saveStatus, on
           aria-valuemax={total}
           aria-valuenow={answered}
           aria-label="Questões respondidas"
-          className="h-2 flex-1 overflow-hidden rounded-full bg-stone-200"
+          className="h-2 flex-1 overflow-hidden bg-stone-200"
         >
-          <div className="h-full rounded-full bg-blue-700 transition-all" style={{ width: `${pct}%` }} />
+          <div className="h-full bg-ek-azul transition-all" style={{ width: `${pct}%` }} />
         </div>
         <span className="text-sm font-semibold tabular-nums text-stone-600">
           {answered}/{total}

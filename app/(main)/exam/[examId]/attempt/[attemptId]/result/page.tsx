@@ -40,7 +40,7 @@ export default async function ResultPage({ params }: Props) {
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-10">
-      <section className="rounded-2xl border border-stone-200 bg-white p-6 text-center shadow-sm sm:p-10">
+      <section className="rounded-sm border border-stone-200 bg-white p-6 text-center sm:p-10">
         <h1 className="text-2xl font-bold">Prova enviada</h1>
         <p className="mt-1 text-stone-600">{exam.title}</p>
 
@@ -69,7 +69,7 @@ export default async function ResultPage({ params }: Props) {
             ["Em branco", blank],
             ["Tempo", `${minutes} min`],
           ].map(([label, value]) => (
-            <div key={label} className="rounded-xl bg-stone-50 p-3">
+            <div key={label} className="rounded-sm bg-stone-50 p-3">
               <dt className="text-sm text-stone-600">{label}</dt>
               <dd className="text-2xl font-bold tabular-nums">{value}</dd>
             </div>
@@ -80,12 +80,12 @@ export default async function ResultPage({ params }: Props) {
           {attemptsLeft > 0 && (
             <Link
               href={`/exam/${exam.id}`}
-              className="rounded-full border-2 border-blue-700 px-6 py-2.5 font-bold text-blue-700 hover:bg-blue-50"
+              className="rounded-sm border-2 border-blue-700 px-6 py-2.5 font-bold text-blue-700 hover:bg-blue-50"
             >
               Tentar de novo ({attemptsLeft} restante{attemptsLeft > 1 ? "s" : ""})
             </Link>
           )}
-          <Link href="/dashboard" className="rounded-full bg-blue-700 px-6 py-2.5 font-bold text-white hover:bg-blue-800">
+          <Link href="/dashboard" className="chanfro font-kode bg-ek-azul px-6 py-2.5 font-bold text-white hover:bg-blue-800">
             Voltar ao início
           </Link>
         </div>
@@ -95,8 +95,8 @@ export default async function ResultPage({ params }: Props) {
         <section className="mt-8 space-y-4" aria-label="Revisão das questões">
           <h2 className="text-xl font-bold">Revisão das questões</h2>
           {review.map((q, i) => (
-            <article key={q.id} className="rounded-2xl border border-stone-200 bg-white p-5">
-              <h3 className="font-bold text-blue-800">Questão {i + 1}</h3>
+            <article key={q.id} className="rounded-sm border border-stone-200 bg-white p-5">
+              <h3 className="font-bold text-ek-azul">Questão {i + 1}</h3>
               <p className="mt-2 whitespace-pre-wrap text-lg leading-7">{q.content}</p>
               <ul className="mt-4 space-y-2">
                 {q.options.map((o) => {
@@ -105,7 +105,7 @@ export default async function ResultPage({ params }: Props) {
                   return (
                     <li
                       key={o.id}
-                      className={`flex items-start gap-3 rounded-lg border-2 p-3 ${
+                      className={`flex items-start gap-3 rounded-sm border-2 p-3 ${
                         isCorrect
                           ? "border-green-600 bg-green-50"
                           : isMine

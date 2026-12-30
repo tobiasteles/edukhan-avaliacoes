@@ -1,10 +1,15 @@
 import type { Metadata } from "next";
-import { Kode_Mono } from "next/font/google";
+import { Atkinson_Hyperlegible, Kode_Mono } from "next/font/google";
 import "./globals.css";
 
 const kode_Mono = Kode_Mono({
   subsets: ["latin"],
   variable: "--font-kode-mono",
+});
+
+const leitura = Atkinson_Hyperlegible({
+  subsets: ["latin"],
+  weight: ["400", "700"],
 });
 
 export const metadata: Metadata = {
@@ -20,7 +25,7 @@ export default function RootLayout({
   return (
     <html lang="pt-BR">
       <body
-        className={kode_Mono.className}
+        className={`${leitura.className} ${kode_Mono.variable}`}
       >
         {children}
       </body>
