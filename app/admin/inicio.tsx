@@ -7,8 +7,7 @@ const passos = [
   { titulo: "Crie a turma", texto: "Dê um nome, como “6º ano manhã”.", botao: "Nova turma", para: "/classes/create" },
   { titulo: "Cadastre os alunos", texto: "Um por um ou a lista inteira. Guarde os códigos.", botao: "Ver alunos", para: "/students" },
   { titulo: "Crie a prova", texto: "Escolha o tempo e marque as turmas.", botao: "Nova prova", para: "/exams/create" },
-  { titulo: "Escreva as questões", texto: "Uma de cada vez, escolhendo a prova.", botao: "Nova questão", para: "/questions/create" },
-  { titulo: "Coloque as alternativas", texto: "Marque só uma como correta em cada questão.", botao: "Nova alternativa", para: "/question_options/create" },
+  { titulo: "Escreva as questões", texto: "Com as alternativas, marcando a certa.", botao: "Nova questão", para: "/questions/create" },
   { titulo: "Veja os resultados", texto: "A pontuação é o número de acertos.", botao: "Ver resultados", para: "/exam_results" },
 ];
 
