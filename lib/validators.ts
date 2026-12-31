@@ -30,6 +30,19 @@ export const questionInput = z.object({
   order: int.min(0).max(10000),
 });
 
+// Tela "Nova questão": a questão já chega com as alternativas.
+export const questionWithOptions = questionInput
+  .extend({
+    alternativas: z.array(z.string().trim().max(1000).nullish()).max(6).optional(),
+    correta: int.min(0).max(5).optional(),
+  })
+  .refine(
+    (q) =>
+      !q.alternativas ||
+      (q.alternativas.filter(Boolean).length >= 2 && q.correta != null && !!q.alternativas[q.correta]),
+    { message: "Escreva ao menos duas alternativas e marque a certa.", path: ["correta"] }
+  );
+
 export const optionInput = z.object({
   questionId: int.positive(),
   content: z.string().trim().min(1).max(1000),

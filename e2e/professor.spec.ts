@@ -73,13 +73,9 @@ test("turma, aluno, lote, código, prova, questão e alternativa", async ({ page
   await pick(page, /Tipo da questão/, "Múltipla Escolha");
   await pick(page, /^Prova/, EXAM);
   await page.getByLabel(/Ordem de exibição/).fill("1");
-  await save(page);
-  await expect(page.getByText("Cadastro salvo")).toBeVisible();
-
-  await page.goto("/admin#/question_options/create");
-  await pick(page, /^Questão/, QUESTION);
-  await page.getByLabel(/Texto da Alternativa/).fill(`Quatro ${stamp}`);
-  await page.getByLabel(/Esta é a resposta correta/).check();
+  await page.getByLabel(/Alternativa A/).fill(`Quatro ${stamp}`);
+  await page.getByLabel(/Alternativa B/).fill("Cinco");
+  await page.getByRole("radio", { name: "A", exact: true }).check();
   await save(page);
   await expect(page.getByText("Cadastro salvo")).toBeVisible();
 
