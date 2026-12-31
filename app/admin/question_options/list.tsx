@@ -2,7 +2,7 @@ import { BooleanField, Datagrid, List, ReferenceField, TextField } from "react-a
 
 export const OptionList = () => (
     <List>
-        <Datagrid rowClick="edit">
+        <Datagrid bulkActionButtons={false} rowClick="edit">
             <TextField source="id" />
             <ReferenceField source="questionId" reference="questions" label="Questão">
                 <TextField source="content" />

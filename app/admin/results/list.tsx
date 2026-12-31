@@ -1,9 +1,10 @@
-import { Datagrid, DateField, List, NumberField, TextField } from "react-admin";
+import { Datagrid, DateField, List, NumberField, TextField, usePermissions } from "react-admin";
 
-export const ExamResultList = () => (
+export const ExamResultList = () => {
+    const admin = usePermissions().permissions === "admin";
+    return (
     <List>
-        <Datagrid rowClick="edit">
-            <TextField source="id" />
+        <Datagrid rowClick={admin ? "edit" : false} bulkActionButtons={false}>
             
             {/* Agora mostramos a Prova e o Aluno */}
             <TextField source="examTitle" label="Prova" /> 
@@ -15,4 +16,5 @@ export const ExamResultList = () => (
             <DateField source="completedAt" label="Finalizado em" showTime />
         </Datagrid>
     </List>
-);
+    );
+};

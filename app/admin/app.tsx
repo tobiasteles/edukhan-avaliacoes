@@ -1,7 +1,9 @@
 "use client";
 
 import { useMemo } from "react";
-import { Admin, Resource, type AuthProvider } from "react-admin";
+import { Admin, Resource, defaultTheme, type AuthProvider } from "react-admin";
+import { i18nProvider } from "./i18n";
+import { Inicio } from "./inicio";
 import simpleRestProvider from 'ra-data-simple-rest';
 import { StudentList } from "./student/list";
 import { StudentCreate } from "./student/create";
@@ -16,7 +18,6 @@ import { OptionList } from "./question_options/list";
 import { OptionCreate } from "./question_options/create";
 import { OptionEdit } from "./question_options/edit";
 import { ExamResultList } from "./results/list";
-import { ExamResultCreate } from "./results/create";
 import { ExamResultEdit } from "./results/edit";
 import { AnnouncementList } from "./announcements/list";
 import { AnnouncementCreate } from "./announcements/create";
@@ -27,6 +28,13 @@ import { ClassEdit } from "./classes/edit";
 import { UserList } from "./users/list";
 import { UserCreate } from "./users/create";
 import { UserEdit } from "./users/edit";
+
+const tema = {
+    ...defaultTheme,
+    palette: { mode: "light" as const, primary: { main: "#0a28e6" }, secondary: { main: "#0a28e6" } },
+    shape: { borderRadius: 2 },
+    typography: { fontFamily: "inherit", fontSize: 15 },
+};
 
 const dataProvider = simpleRestProvider("/api");
 
@@ -49,10 +57,9 @@ const makeAuthProvider = (role: string): AuthProvider => ({
 const App = ({ role }: { role: "admin" | "teacher" }) => {
     const authProvider = useMemo(() => makeAuthProvider(role), [role]);
     return (
-        <Admin dataProvider={dataProvider} authProvider={authProvider}>
+        <Admin dataProvider={dataProvider} authProvider={authProvider} i18nProvider={i18nProvider} dashboard={Inicio} theme={tema} darkTheme={null}>
            <Resource
            name="classes"
-           options={{ label: "Turmas" }}
            list={ClassList}
            create={ClassCreate}
            edit={ClassEdit}
@@ -89,7 +96,6 @@ const App = ({ role }: { role: "admin" | "teacher" }) => {
            <Resource
            name="exam_results"
            list={ExamResultList}
-           create={role === "admin" ? ExamResultCreate : undefined}
            edit={role === "admin" ? ExamResultEdit : undefined}
            recordRepresentation="name"
            />
@@ -105,7 +111,6 @@ const App = ({ role }: { role: "admin" | "teacher" }) => {
            {role === "admin" && (
            <Resource
            name="users"
-           options={{ label: "Professores e admins" }}
            list={UserList}
            create={UserCreate}
            edit={UserEdit}

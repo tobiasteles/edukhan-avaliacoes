@@ -2,7 +2,7 @@ import { BooleanField, Datagrid, DateField, List, ReferenceField, TextField } fr
 
 export const ClassList = () => (
     <List>
-        <Datagrid rowClick="edit">
+        <Datagrid bulkActionButtons={false} rowClick="edit">
             <TextField source="name" label="Turma" />
             <ReferenceField source="ownerId" reference="users" label="Professor" emptyText="—" link={false}>
                 <TextField source="name" />

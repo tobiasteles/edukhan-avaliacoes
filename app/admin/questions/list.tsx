@@ -2,7 +2,7 @@ import { Datagrid, List, NumberField, ReferenceField, TextField } from "react-ad
 
 export const QuestionList = () => (
     <List>
-        <Datagrid rowClick="edit">
+        <Datagrid bulkActionButtons={false} rowClick="edit">
             <TextField source="id" />
             {/* Mostra o título do exame ao qual a questão pertence */}
             <ReferenceField source="examId" reference="exams" label="Exame">
