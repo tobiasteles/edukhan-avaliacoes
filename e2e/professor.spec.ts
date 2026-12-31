@@ -6,7 +6,7 @@ const CLASS = `[DEMO] Turma E2E ${stamp}`;
 const EXAM = `[DEMO] Prova E2E ${stamp}`;
 const QUESTION = `Quanto é 2 + 2? (${stamp})`;
 
-const save = (page: Page) => page.getByRole("button", { name: "Save" }).click();
+const save = (page: Page) => page.getByRole("button", { name: "Salvar" }).click();
 async function pick(page: Page, label: string | RegExp, option: string | RegExp) {
   await page.getByRole("combobox", { name: label }).click();
   await page.getByRole("option", { name: option }).click();
@@ -35,7 +35,7 @@ test("turma, aluno, lote, código, prova, questão e alternativa", async ({ page
 
   await page.goto("/admin#/students/create");
   await page.getByLabel(/Nome/).fill(`Aluno E2E ${stamp}`);
-  await pick(page, /Turma|Class/, CLASS) // hoje a tela mostra "Class";
+  await pick(page, /^Turma/, CLASS);
   await save(page);
   const note = page.getByText(/Código de Aluno E2E/);
   await expect(note).toBeVisible();
@@ -71,17 +71,17 @@ test("turma, aluno, lote, código, prova, questão e alternativa", async ({ page
   await page.goto("/admin#/questions/create");
   await page.getByLabel(/Enunciado/).fill(QUESTION);
   await pick(page, /Tipo da questão/, "Múltipla Escolha");
-  await pick(page, /Vincular ao Exame|Exam/, EXAM);
+  await pick(page, /^Prova/, EXAM);
   await page.getByLabel(/Ordem de exibição/).fill("1");
   await save(page);
-  await expect(page.getByText("Element created")).toBeVisible();
+  await expect(page.getByText("Cadastro salvo")).toBeVisible();
 
   await page.goto("/admin#/question_options/create");
-  await pick(page, /Vincular à Questão|Question/, QUESTION);
+  await pick(page, /^Questão/, QUESTION);
   await page.getByLabel(/Texto da Alternativa/).fill(`Quatro ${stamp}`);
   await page.getByLabel(/Esta é a resposta correta/).check();
   await save(page);
-  await expect(page.getByText("Element created")).toBeVisible();
+  await expect(page.getByText("Cadastro salvo")).toBeVisible();
 
   // O código antigo para de funcionar; o novo entra e enxerga a prova.
   const ctx = await browser.newContext();
@@ -115,7 +115,7 @@ test("admin publica aviso, vê a lista e o aluno recebe", async ({ page, browser
   await page.getByLabel(/Título/).fill(`Aviso E2E ${stamp}`);
   await page.getByLabel(/Conteúdo/).fill("Texto do aviso de teste");
   await save(page);
-  await expect(page.getByText("Element created")).toBeVisible();
+  await expect(page.getByText("Cadastro salvo")).toBeVisible();
 
   const ctx = await browser.newContext();
   const student = await ctx.newPage();

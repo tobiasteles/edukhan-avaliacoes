@@ -3,7 +3,7 @@ import { BooleanField, Datagrid, List, NumberField, TextField } from "react-admi
 export const ExamList = () => {
     return (
         <List>
-            <Datagrid rowClick="edit">
+            <Datagrid bulkActionButtons={false} rowClick="edit">
             <TextField source="title" label="Titulo" />
             <TextField source="description" label="Descrição" />
             <NumberField source="durationMinutes" label="Duração (min)" />

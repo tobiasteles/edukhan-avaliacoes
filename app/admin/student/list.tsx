@@ -19,7 +19,7 @@ const Actions = () => (
 
 export const StudentList = () => (
     <List actions={<Actions />}>
-        <Datagrid rowClick="edit">
+        <Datagrid bulkActionButtons={false} rowClick="edit">
             <TextField source="name" label="Nome" />
             <ReferenceField source="classId" reference="classes" label="Turma" emptyText="—" link={false}>
                 <TextField source="name" />
