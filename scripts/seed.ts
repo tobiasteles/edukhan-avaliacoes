@@ -1,6 +1,9 @@
 import "dotenv/config";
+import { exigirConfirmacao } from "./confirmar";
 import db from "@/db/drizzle";
 import { exams, questions, questionOptions } from "@/db/schema";
+
+exigirConfirmacao("db:seed", "cria uma prova de exemplo no banco.");
 
 async function seed() {
   console.log("🌱 Iniciando seed...");
